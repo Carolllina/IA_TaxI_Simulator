@@ -1,0 +1,38 @@
+{
+  "nodes": [
+    { "id": "1", "nome": "Sé de Braga", "tipo": "local" },
+    { "id": "2", "nome": "Arco da Porta Nova", "tipo": "local" },
+    { "id": "3", "nome": "Avenida da Liberdade", "tipo": "local" },
+    { "id": "4", "nome": "Estação de Comboios", "tipo": "local" },
+    { "id": "5", "nome": "Universidade do Minho", "tipo": "local" },
+    { "id": "6", "nome": "Braga Parque", "tipo": "local" },
+    { "id": "7", "nome": "Bom Jesus", "tipo": "local" },
+    { "id": "8", "nome": "Theatro Circo", "tipo": "local" },
+    { "id": "9", "nome": "Parque da Ponte", "tipo": "local" },
+    { "id": "10", "nome": "Forum Braga", "tipo": "local" },
+    { "id": "11", "nome": "Campo das Hortas", "tipo": "local" },
+    { "id": "12", "nome": "Praça da República", "tipo": "local" },
+    { "id": "13", "nome": "Posto Galp Avenida", "tipo": "posto_gasolina" },
+    { "id": "14", "nome": "Posto Repsol Variante", "tipo": "posto_gasolina" },
+    { "id": "15", "nome": "Parque de Estacionamento Central", "tipo": "estacionamento" },
+    { "id": "16", "nome": "Parque do Braga Parque", "tipo": "estacionamento" }
+  ],
+  "edges": [
+    { "origem": "1", "destino": "2", "distancia": 250 },
+    { "origem": "1", "destino": "11", "distancia": 300 },
+    { "origem": "2", "destino": "12", "distancia": 400 },
+    { "origem": "12", "destino": "8", "distancia": 200 },
+    { "origem": "8", "destino": "3", "distancia": 350 },
+    { "origem": "3", "destino": "4", "distancia": 700 },
+    { "origem": "3", "destino": "6", "distancia": 1200 },
+    { "origem": "6", "destino": "5", "distancia": 800 },
+    { "origem": "5", "destino": "7", "distancia": 2500 },
+    { "origem": "9", "destino": "10", "distancia": 500 },
+    { "origem": "9", "destino": "5", "distancia": 1300 },
+    { "origem": "4", "destino": "11", "distancia": 900 },
+    { "origem": "3", "destino": "13", "distancia": 150 },
+    { "origem": "10", "destino": "14", "distancia": 300 },
+    { "origem": "12", "destino": "15", "distancia": 100 },
+    { "origem": "6", "destino": "16", "distancia": 50 }
+  ]
+}
