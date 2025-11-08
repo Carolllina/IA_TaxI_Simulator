@@ -6,9 +6,7 @@ import json
 
 def main():
     g = Graph()
-    p=Pedido()
-    p.pedidoRandom()
-    print(p)
+   
 
     with open("braga.json", "r", encoding="utf-8") as f:
         grafo_json = json.load(f)
