@@ -1,10 +1,14 @@
 from Graph import Graph
 from node import Node
+from Pedidos import Pedido
 import json
 
 
 def main():
     g = Graph()
+    p=Pedido()
+    p.pedidoRandom()
+    print(p)
 
     with open("braga.json", "r", encoding="utf-8") as f:
         grafo_json = json.load(f)
@@ -19,7 +23,8 @@ def main():
     
         g.add_edge(origem_nome, destino_nome, distancia)
 
-
+     
+        
     saida = -1
     while saida != 0:
         print("1-Imprimir Grafo")
