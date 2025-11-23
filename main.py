@@ -16,8 +16,9 @@ def main():
         origem_nome = id_para_nome[edge["origem"]]
         destino_nome = id_para_nome[edge["destino"]]
         distancia = edge["distancia"]
+        velocidade = edge["velocidade"]
     
-        g.add_edge(origem_nome, destino_nome, distancia)
+        g.add_edge(origem_nome, destino_nome, distancia,velocidade)
 
 
     saida = -1

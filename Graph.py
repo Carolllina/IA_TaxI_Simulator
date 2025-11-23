@@ -59,7 +59,7 @@ class Graph:
     #   adicionar   aresta no grafo
     ######################
 
-    def add_edge(self, node1, node2, weight):
+    def add_edge(self, node1, node2, weight, velocidade):
         n1 = Node(node1)
         n2 = Node(node2)
         if (n1 not in self.m_nodes):
@@ -78,10 +78,10 @@ class Graph:
         else:
             n2 = self.get_node_by_name(node2)
 
-        self.m_graph[node1].append((node2, weight))  # poderia ser n1 para trabalhar com nodos no grafo
+        self.m_graph[node1].append((node2, weight,velocidade))  # poderia ser n1 para trabalhar com nodos no grafo
 
         if not self.m_directed:
-            self.m_graph[node2].append((node1, weight))
+            self.m_graph[node2].append((node1, weight,velocidade))
 
     #############################
     # devolver nodos
@@ -97,7 +97,7 @@ class Graph:
     def get_arc_cost(self, node1, node2):
         custoT = math.inf
         a = self.m_graph[node1]  # lista de arestas para aquele nodo
-        for (nodo, custo) in a:
+        for (nodo, custo,_) in a:
             if nodo == node2:
                 custoT = custo
 
@@ -333,8 +333,8 @@ class Graph:
             if custo_atual > dist[nodo_atual]:
                 continue
 
-            for (vizinho, peso) in self.m_graph[nodo_atual]:
-                novo_custo = custo_atual + peso
+            for (vizinho, distancia,velocidade) in self.m_graph[nodo_atual]:
+                novo_custo = custo_atual + (distancia/(velocidade/3.6))
                 if novo_custo < dist[vizinho]:
                     dist[vizinho] = novo_custo
                     parent[vizinho] = nodo_atual
@@ -349,7 +349,7 @@ class Graph:
                 nodo = parent[nodo]
             path.reverse()
 
-        return (path, dist[end] if path else None)
+        return (path, dist[end] if path else None,self.calcula_custo(path))
 
     ####################################
     # devolve heuristica do nodo
