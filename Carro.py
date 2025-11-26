@@ -28,7 +28,7 @@ class Carro:
 
     def __str__(self):
         out = "id: "+str(self.id)+"; tipo: "+str(self.tipo)+";\n"
-        out = out + "dist Max: "+str(self.distanciaMaxima)+"; dist Restante: "+str(self.distanciaRestante)+";\n"
+        out = out + "dist Max: "+str(self.distanciaMaxima)+"; dist Restante Possível: "+str(self.distanciaRestante)+";\n"
         out = out + "nodo Atual: "+str(self.nodoAtual)+ "lugares: "+str(self.lugares)+";\n"
         out = out + "percurso: "+str(self.percurso)+";\n"
         out = out + "dist Ate Prox Nodo: "+str(self.distanciaAteProximoNodo)+";\n"
@@ -40,13 +40,13 @@ class Carro:
         if self.percurso != [] and self.distanciaAteProximoNodo != 0:
             #Pegar na aresta correta
             aresta = g.get_edge(self.nodoAtual, self.percurso[0])
-            print("\nem percurso na aresta "+self.nodoAtual+"\n ---> "+self.percurso[0]+"\n")
+            print("\nem percurso na aresta "+self.nodoAtual+" ---> "+self.percurso[0]+"\n")
             if aresta == None : #Caso da aresta por alguma razão não existir (nunca deve acontecer, visto que o percurso é dado pelo A*, logo deverá ser possível)
                 print("Erro na leitura da aresta")
                 return
 
             (_, distancia, velocidade) = aresta
-            #Reduzir a distância que é possivel percorrer e a distância até ao próximo nó
+            #Reduzir 'autonomia' (a distância que é possivel percorrer) e a distância até ao próximo nó
             movimento : float = seg * velocidade/3600 # km/s
             self.distanciaRestante -= movimento 
             self.distanciaAteProximoNodo -= movimento

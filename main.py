@@ -5,6 +5,10 @@ from Estado import Estado
 from Carro import Carro
 import json
 import time
+import re
+import math
+
+
 
 
 
@@ -16,6 +20,7 @@ def main():
         grafo_json = json.load(f)
 
     id_para_nome = {n["id"]: n["nome"] for n in grafo_json["nodes"]}
+    id_para_coord = {n["id"]: (n["lat"], n["lon"]) for n in grafo_json["nodes"]}
 
 
     for edge in grafo_json["edges"]:
@@ -24,8 +29,21 @@ def main():
         distancia = edge["distancia"]
         velocidade = edge["velocidade"]
     
-        g.add_edge(origem_nome, destino_nome, distancia,velocidade)
+        lat_origem, lon_origem = id_para_coord[edge["origem"]]
+        lat_destino, lon_destino = id_para_coord[edge["destino"]]
 
+        g.add_edge(
+            origem_nome,
+            destino_nome,
+            distancia,
+            velocidade,
+            lat_origem,
+            lon_origem,
+            lat_destino,
+            lon_destino
+        )
+
+    
     #Lista de custos para cada carro (o índice do custo é o id do carro)
     custos:list[(float)] = list()
 
