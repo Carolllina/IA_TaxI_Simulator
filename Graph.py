@@ -36,9 +36,8 @@ class Graph:
     ################################
 
     def get_node_by_name(self, name):
-        search_node = Node(name)
         for node in self.m_nodes:
-            if node == search_node:
+            if node.m_name == name:
                 return node
 
         return None
@@ -59,9 +58,9 @@ class Graph:
     #   adicionar   aresta no grafo
     ######################
 
-    def add_edge(self, node1, node2, weight, velocidade):
-        n1 = Node(node1)
-        n2 = Node(node2)
+    def add_edge(self, node1, node2, weight, velocidade, latitude1 , longitude1,latitude2 , longitude2):
+        n1 = Node(node1,longitude1,latitude1)
+        n2 = Node(node2,longitude2,latitude2)
         if (n1 not in self.m_nodes):
             n1_id = len(self.m_nodes)  # numeração sequencial
             n1.setId(n1_id)
@@ -125,7 +124,7 @@ class Graph:
 
     def getNeighbours(self, nodo):
         lista = []      #lista vazia que será usada para armazenar os vizinhos encontrados
-        for (adjacente, peso) in self.m_graph[nodo]:
+        for (adjacente, peso,_) in self.m_graph[nodo]:
             lista.append((adjacente, peso))     #adiciona uma linhas contendo o nó adjacente e o peso da aresta na lista
         return lista
 
@@ -141,7 +140,7 @@ class Graph:
         for nodo in lista_v:
             n = nodo.getName()
             g.add_node(n)
-            for (adjacente, peso) in self.m_graph[n]:
+            for (adjacente, peso, _) in self.m_graph[n]:
                 lista = (n, adjacente)
                 # lista_a.append(lista)
                 g.add_edge(n, adjacente, weight=peso)
@@ -211,7 +210,7 @@ class Graph:
             # find a node with the lowest value of f() - evaluation function
             for v in open_list:
                 ##if n == None or g[v] + self.getH(v) < g[n] + self.getH(n):  # heuristica ver.....
-                if n == None or g[v] + self.getH(v) < g[n] + self.getH(n):  # heuristica ver.....
+                if n == None or g[v] + self.getH(v,end) < g[n] + self.getH(n,end):  # heuristica ver.....
                     n = v
             if n == None:
                 print('Path does not exist!')
@@ -354,12 +353,22 @@ class Graph:
     ####################################
     # devolve heuristica do nodo
     ####################################
+    def distancia(lat1, lon1, lat2, lon2):
+        R = 6371000  
+        dlat = math.radians(lat2 - lat1)
+        dlon = math.radians(lon2 - lon1)
 
-    def getH(self, nodo):
+        a = math.sin(dlat / 2)**2 + math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(dlon / 2)**2
+        c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+
+        return R * c
+
+    def getH(self, nodo,destino):
         if nodo not in self.m_h.keys():
             return 1000
         else:
-            return (self.m_h[nodo])
+            return self.distancia(self.m_graph[nodo].longitude,self.m_graph[nodo].latitude,self.m_graph[destino].longitude,self.m_graph[destino].latitude)
+             
 
     ##########################################
     #   Greedy
