@@ -5,180 +5,200 @@
             "tipo":"Combustão",
             "distanciaMaxima":500,
             "distanciaRestante":500,
-            "posicao":"Parque de Estacionamento Central",
+            "nodoAtual":"Parque de Estacionamento Central",
             "lugares":4,
-            "ocupadoDurante":0
+            "percurso":[],
+            "distanciaAteProximoNodo":0
         },
         {   
             "id":1,
             "tipo":"Elétrico",
             "distanciaMaxima":550,
             "distanciaRestante":550,
-            "posicao":"Parque de Estacionamento Central",
+            "nodoAtual":"Parque de Estacionamento Central",
             "lugares":4,
-            "ocupadoDurante":0
+            "percurso":[],
+            "distanciaAteProximoNodo":0
         },
         {   
             "id":2,
             "tipo":"Combustão",
             "distanciaMaxima":700,
             "distanciaRestante":700,
-            "posicao":"Parque de Estacionamento Central",
+            "nodoAtual":"Parque de Estacionamento Central",
             "lugares":7,
-            "ocupadoDurante":0
+            "percurso":[],
+            "distanciaAteProximoNodo":0
         },
         {   
             "id":3,
             "tipo":"Combustão",
             "distanciaMaxima":700,
             "distanciaRestante":700,
-            "posicao":"Parque de Estacionamento Central",
+            "nodoAtual":"Parque de Estacionamento Central",
             "lugares":7,
-            "ocupadoDurante":0
+            "percurso":[],
+            "distanciaAteProximoNodo":0
         },
         {   
             "id":4,
             "tipo":"Combustão",
             "distanciaMaxima":650,
             "distanciaRestante":650,
-            "posicao":"Parque de Estacionamento Central",
+            "nodoAtual":"Parque de Estacionamento Central",
             "lugares":4,
-            "ocupadoDurante":0
+            "percurso":[],
+            "distanciaAteProximoNodo":0
         },
         {   
             "id":5,
             "tipo":"Combustão",
             "distanciaMaxima":750,
             "distanciaRestante":750,
-            "posicao":"Parque de Estacionamento Central",
+            "nodoAtual":"Parque de Estacionamento Central",
             "lugares":4,
-            "ocupadoDurante":0
+            "percurso":[],
+            "distanciaAteProximoNodo":0
         },
         {   
             "id":6,
             "tipo":"Combustão",
             "distanciaMaxima":700,
             "distanciaRestante":700,
-            "posicao":"Parque de Estacionamento Central",
+            "nodoAtual":"Parque de Estacionamento Central",
             "lugares":4,
-            "ocupadoDurante":0
+            "percurso":[],
+            "distanciaAteProximoNodo":0
         },
         {   
             "id":7,
             "tipo":"Elétrico",
             "distanciaMaxima":600,
             "distanciaRestante":600,
-            "posicao":"Parque de Estacionamento Central",
+            "nodoAtual":"Parque de Estacionamento Central",
             "lugares":7,
-            "ocupadoDurante":0
+            "percurso":[],
+            "distanciaAteProximoNodo":0
         },
         {   
             "id":8,
             "tipo":"Elétrico",
             "distanciaMaxima":550,
             "distanciaRestante":550,
-            "posicao":"Parque de Estacionamento Central",
+            "nodoAtual":"Parque de Estacionamento Central",
             "lugares":4,
-            "ocupadoDurante":0
+            "percurso":[],
+            "distanciaAteProximoNodo":0
         },
         {   
             "id":9,
             "tipo":"Elétrico",
             "distanciaMaxima":500,
             "distanciaRestante":500,
-            "posicao":"Parque de Estacionamento Central",
+            "nodoAtual":"Parque de Estacionamento Central",
             "lugares":4,
-            "ocupadoDurante":0
+            "percurso":[],
+            "distanciaAteProximoNodo":0
         },
         {
             "id":10,
             "tipo":"Combustão",
             "distanciaMaxima":500,
             "distanciaRestante":500,
-            "posicao":"Parque do Braga Parque",
+            "nodoAtual":"Parque do Braga Parque",
             "lugares":4,
-            "ocupadoDurante":0
+            "percurso":[],
+            "distanciaAteProximoNodo":0
         },
         {   
             "id":11,
             "tipo":"Elétrico",
             "distanciaMaxima":550,
             "distanciaRestante":550,
-            "posicao":"Parque do Braga Parque",
+            "nodoAtual":"Parque do Braga Parque",
             "lugares":4,
-            "ocupadoDurante":0
+            "percurso":[],
+            "distanciaAteProximoNodo":0
         },
         {   
             "id":12,
             "tipo":"Combustão",
             "distanciaMaxima":700,
             "distanciaRestante":700,
-            "posicao":"Parque do Braga Parque",
+            "nodoAtual":"Parque do Braga Parque",
             "lugares":7,
-            "ocupadoDurante":0
+            "percurso":[],
+            "distanciaAteProximoNodo":0
         },
         {   
             "id":13,
             "tipo":"Combustão",
             "distanciaMaxima":700,
             "distanciaRestante":700,
-            "posicao":"Parque do Braga Parque",
+            "nodoAtual":"Parque do Braga Parque",
             "lugares":7,
-            "ocupadoDurante":0
+            "percurso":[],
+            "distanciaAteProximoNodo":0
         },
         {   
             "id":14,
             "tipo":"Combustão",
             "distanciaMaxima":650,
             "distanciaRestante":650,
-            "posicao":"Parque do Braga Parque",
+            "nodoAtual":"Parque do Braga Parque",
             "lugares":4,
-            "ocupadoDurante":0
+            "percurso":[],
+            "distanciaAteProximoNodo":0
         },
         {   
             "id":15,
             "tipo":"Combustão",
             "distanciaMaxima":750,
             "distanciaRestante":750,
-            "posicao":"Parque do Braga Parque",
+            "nodoAtual":"Parque do Braga Parque",
             "lugares":4,
-            "ocupadoDurante":0
+            "percurso":[],
+            "distanciaAteProximoNodo":0
         },
         {   
             "id":16,
             "tipo":"Combustão",
             "distanciaMaxima":700,
             "distanciaRestante":700,
-            "posicao":"Parque do Braga Parque",
+            "nodoAtual":"Parque do Braga Parque",
             "lugares":4,
-            "ocupadoDurante":0
+            "percurso":[],
+            "distanciaAteProximoNodo":0
         },
         {   
             "id":17,
             "tipo":"Elétrico",
             "distanciaMaxima":600,
             "distanciaRestante":600,
-            "posicao":"Parque do Braga Parque",
+            "nodoAtual":"Parque do Braga Parque",
             "lugares":7,
-            "ocupadoDurante":0
+            "percurso":[],
+            "distanciaAteProximoNodo":0
         },
         {   
             "id":18,
             "tipo":"Elétrico",
             "distanciaMaxima":550,
             "distanciaRestante":550,
-            "posicao":"Parque do Braga Parque",
+            "nodoAtual":"Parque do Braga Parque",
             "lugares":4,
-            "ocupadoDurante":0
+            "percurso":[],
+            "distanciaAteProximoNodo":0
         },
         {   
             "id":19,
             "tipo":"Elétrico",
             "distanciaMaxima":500,
             "distanciaRestante":500,
-            "posicao":"Parque do Braga Parque",
+            "nodoAtual":"Parque do Braga Parque",
             "lugares":4,
-            "ocupadoDurante":0
+            "percurso":[],
+            "distanciaAteProximoNodo":0
         }
     ]
 }

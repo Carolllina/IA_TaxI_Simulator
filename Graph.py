@@ -422,7 +422,9 @@ class Graph:
         print('Path does not exist!')
         return None
 
-
-
-
-
+    #Devolve a aresta do nodo1 ao nodo2, se existir
+    def get_edge(self, node1, node2):
+        for (nodo, peso, vel) in self.m_graph[node1]:
+            if nodo == node2:
+                return (nodo, peso, vel)
+        return None
