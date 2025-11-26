@@ -19,8 +19,9 @@ def main():
         origem_nome = id_para_nome[edge["origem"]]
         destino_nome = id_para_nome[edge["destino"]]
         distancia = edge["distancia"]
+        velocidade = edge["velocidade"]
     
-        g.add_edge(origem_nome, destino_nome, distancia)
+        g.add_edge(origem_nome, destino_nome, distancia,velocidade)
 
     carros:list[dict] = list()
     with open("carros.json", "r", encoding="utf-8") as f:
