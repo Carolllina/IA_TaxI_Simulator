@@ -3,6 +3,12 @@ from node import Node
 from Pedidos import Pedido
 import json
 import re
+import math
+
+
+
+
+
 
 
 def main():
@@ -13,6 +19,7 @@ def main():
         grafo_json = json.load(f)
 
     id_para_nome = {n["id"]: n["nome"] for n in grafo_json["nodes"]}
+    id_para_coord = {n["id"]: (n["lat"], n["lon"]) for n in grafo_json["nodes"]}
 
 
     for edge in grafo_json["edges"]:
@@ -21,8 +28,19 @@ def main():
         distancia = edge["distancia"]
         velocidade = edge["velocidade"]
     
-        g.add_edge(origem_nome, destino_nome, distancia,velocidade)
+        lat_origem, lon_origem = id_para_coord[edge["origem"]]
+        lat_destino, lon_destino = id_para_coord[edge["destino"]]
 
+        g.add_edge(
+            origem_nome,
+            destino_nome,
+            distancia,
+            velocidade,
+            lat_origem,
+            lon_origem,
+            lat_destino,
+            lon_destino
+        )
     carros:list[dict] = list()
     with open("carros.json", "r", encoding="utf-8") as f:
         carros_json = json.load(f)
@@ -98,7 +116,7 @@ def main():
             #Atualização dos custos, considerando apenas o caminho do cliente
             inicio = pedido.origem
             fim = pedido.destino
-            resultado = g.procura_Dijkstra(inicio, fim)
+            resultado = g.procura_aStar(inicio, fim)
             #print(resultado)
             for index, custo in enumerate(custos):
                 custos[index] = resultado[1]
@@ -108,7 +126,7 @@ def main():
             for carro in carros:
                 #filtro de carros em uso / sem gasolina / demasiado pequenos -> um if?
                 inicio:str = carro["posicao"]
-                custoCarroAteCliente:float = g.procura_Dijkstra(inicio, fim)[1]
+                custoCarroAteCliente:float = g.procura_aStar(inicio, fim)[1]
                 #Momento da atualização do custo consuante os lugares utilizados vs disponíveis
                 #TO DO
                 pesoLugaresUtilizados:float = 1.2 - pedido.numPassageiros/carro["lugares"] *0.2 #TO DO
