@@ -141,7 +141,7 @@ class Graph:
         for nodo in lista_v:
             n = nodo.getName()
             g.add_node(n)
-            for (adjacente, peso) in self.m_graph[n]:
+            for (adjacente, peso,_) in self.m_graph[n]:
                 lista = (n, adjacente)
                 # lista_a.append(lista)
                 g.add_edge(n, adjacente, weight=peso)
