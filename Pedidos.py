@@ -14,7 +14,7 @@ class Pedido:
         return ("Origem: " + self.origem +
                "\nDestino: "+self.destino+
                "\nNúmero de Passageiros: "+ str(self.numPassageiros) +
-               "\n Horario: "+self.horario +
+               "\nHorario: "+self.horario +
                "\nPrioridade: "+self.prioridade+
                "\nCarro: "+self.carro)
     
@@ -36,4 +36,6 @@ class Pedido:
         self.horario=str(horas)+":" + str(minutos)+"h"
         self.prioridade=random.choice(["normal", "urgente", "premium"])
         self.carro=random.choice(["Combustão", "Elétrico"])
+
+        return self
 
