@@ -124,8 +124,8 @@ class Graph:
 
     def getNeighbours(self, nodo):
         lista = []      #lista vazia que será usada para armazenar os vizinhos encontrados
-        for (adjacente, peso,_) in self.m_graph[nodo]:
-            lista.append((adjacente, peso))     #adiciona uma linhas contendo o nó adjacente e o peso da aresta na lista
+        for (adjacente, distancia,velocidade) in self.m_graph[nodo]:
+            lista.append((adjacente, distancia/(velocidade/3.6)))     #adiciona uma linhas contendo o nó adjacente e o peso da aresta na lista
         return lista
 
     ###########################
@@ -229,7 +229,7 @@ class Graph:
 
                 reconst_path.reverse()
 
-                return (reconst_path, self.calcula_custo(reconst_path))
+                return (reconst_path, self.calcula_custo(reconst_path),g[end])
 
             # for all neighbors of the current node do
             for (m, weight) in self.getNeighbours(n):  # definir função getneighbours  tem de ter um par nodo peso

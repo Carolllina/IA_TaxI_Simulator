@@ -116,7 +116,7 @@ def main():
             #Atualização dos custos, considerando apenas o caminho do cliente
             inicio = pedido.origem
             fim = pedido.destino
-            resultado = g.procura_Dijkstra(inicio, fim)
+            resultado = g.procura_aStar(inicio, fim)
             #print(resultado)
             for index, custo in enumerate(custos):
                 custos[index] = resultado[1]
@@ -126,7 +126,7 @@ def main():
             for carro in carros:
                 #filtro de carros em uso / sem gasolina / demasiado pequenos -> um if?
                 inicio:str = carro["posicao"]
-                custoCarroAteCliente:float = g.procura_Dijkstra(inicio, fim)[1]
+                custoCarroAteCliente:float = g.procura_aStar(inicio, fim)[1]
                 #Momento da atualização do custo consuante os lugares utilizados vs disponíveis
                 #TO DO
                 pesoLugaresUtilizados:float = 1.2 - pedido.numPassageiros/carro["lugares"] *0.2 #TO DO
