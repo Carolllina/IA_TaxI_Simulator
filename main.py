@@ -1,6 +1,7 @@
 from Graph import Graph
 from node import Node
 from Pedidos import Pedido
+from simulacao import simular
 import json
 import re
 
@@ -62,7 +63,8 @@ def main():
             print(g.m_graph)
             l = input("prima enter para continuar")
         elif saida == 2:
-            g.desenha()
+            simular(g)
+            #g.desenha()
         elif saida == 3:
             print(g.m_graph.keys())
             l = input("prima enter para continuar")
