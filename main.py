@@ -56,11 +56,11 @@ def main():
         custos.append(0)
 
     
-    carros2:list[Carro] = [(Carro (0, "Combustão", 500, 500, "Parque de Estacionamento Central", 4, ['Praça da República', 'Theatro Circo', 'Avenida da Liberdade', 'Braga Parque'], 0.1))]
+    #carros2:list[Carro] = [(Carro (0, "Combustão", 500, 500, "Parque de Estacionamento Central", 4, ['Praça da República', 'Theatro Circo', 'Avenida da Liberdade', 'Braga Parque'], 0.1))]
 
 
 
-    estado = Estado (g, carros2)
+    estado = Estado (g, carros)
     
 
     saida = -1
@@ -121,8 +121,11 @@ def main():
         elif saida == 10:
             while (True):
                 estado.atualizaTodosCarros()
+                if not estado.todosCarrosOcupados():
+                    pedido = Pedido().pedidoRandom()
                 print(estado.carros[0])
                 time.sleep(1)
+                estado.escolherCarro(pedido)
         else:
             print("you didn't add anything")
             l = input("prima enter para continuar")

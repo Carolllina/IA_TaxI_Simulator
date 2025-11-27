@@ -29,11 +29,14 @@ class Carro:
     def __str__(self):
         out = "id: "+str(self.id)+"; tipo: "+str(self.tipo)+";\n"
         out = out + "dist Max: "+str(self.distanciaMaxima)+"; dist Restante Possível: "+str(self.distanciaRestante)+";\n"
-        out = out + "nodo Atual: "+str(self.nodoAtual)+ "lugares: "+str(self.lugares)+";\n"
+        out = out + "nodo Atual: "+str(self.nodoAtual)+ "; lugares: "+str(self.lugares)+";\n"
         out = out + "percurso: "+str(self.percurso)+";\n"
         out = out + "dist Ate Prox Nodo: "+str(self.distanciaAteProximoNodo)+";\n"
         return out
     
+    #Devolve se um carro está ocupado ou não
+    def livre(self):
+        return self.percurso == [] and self.distanciaAteProximoNodo == 0
 
     #Atualiza o carro, consuante ele se move ao longo do tempo
     def atualizarCarro (self, g : Graph, seg : int):
