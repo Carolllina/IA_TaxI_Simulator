@@ -36,6 +36,13 @@ class Pedido:
         self.horario=str(horas)+":" + str(minutos)+"h"
         self.prioridade=random.choice(["normal", "urgente", "premium"])
         self.carro=random.choice(["Combustão", "Elétrico"])
-
         return self
 
+    def getOrigem(self):
+        return self.origem
+    
+    def getDestino(self):
+        return self.destino
+    
+    def getPrioridade(self):
+        return self.prioridade

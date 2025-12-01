@@ -8,11 +8,9 @@ from Pedidos import Pedido
 # ------------------------------
 # Configurações da tela
 # ------------------------------
-SCREEN_WIDTH, SCREEN_HEIGHT = 1500, 1000
-NODE_RADIUS = 50
-CAR_RADIUS = 10
-CLIENT_RADIUS = 8
-FPS = 60
+SCREEN_WIDTH, SCREEN_HEIGHT = 1800, 1100
+NODE_RADIUS = 20
+FPS = 10
 VELOCIDADE_CARRO = 2  # pixels por frame
 
 # Cores
@@ -57,47 +55,83 @@ def carregar_carros(caminho="carros.json"):
 # ------------------------------
 # Gerar posições 2D para nós do grafo
 # ------------------------------
-def gerar_posicoes(grafo):
+
+
+def gerar_posicoes_geo(grafo):
+    nodes = grafo.getNodes()
+
+    # Extract lat/lon
+    lats = [float(n.getLat()) for n in nodes]
+    lons = [float(n.getLon()) for n in nodes]
+
+    min_lat, max_lat = min(lats), max(lats)
+    min_lon, max_lon = min(lons), max(lons)
+
+    # Padding so nodes do not stick to borders
+    margin = 50
+
+    # Create scale factors
+    scale_x = ((SCREEN_WIDTH - 2 * margin) / (max_lon - min_lon))
+    scale_y = ((SCREEN_HEIGHT - 2 * margin) / (max_lat - min_lat))
+
+    # Slight correction so map is proportionally correct
+    scale = min(scale_x, scale_y)
+
     pos = {}
-    n = len(grafo.getNodes())
-    cols = int(math.sqrt(n)) + 1
-    spacing_x = SCREEN_WIDTH // (cols + 1)
-    spacing_y = SCREEN_HEIGHT // (cols + 1)
-    i = 0
-    for node in grafo.getNodes():
-        x = (i % cols + 1) * spacing_x
-        y = (i // cols + 1) * spacing_y
-        pos[node.getName()] = (x, y)
-        i += 1
+    for node in nodes:
+        # Convert lat/lon → screen
+        x = margin + (node.getLon() - min_lon) * scale
+        y = SCREEN_HEIGHT - 5 * margin - (node.getLat() - min_lat) * scale
+        pos[node.getName()] = (int(x), int(y))
+
+
     return pos
+
 
 # ------------------------------
 # Movimento suave do carro
 # ------------------------------
+#
+#def mover_carro(carro, pos, destino_nome, tempo_multiplier):
+ #   if destino_nome is None:
+   #     return True
+   # dx = pos[destino_nome][0] - carro["x"]
+  #  dy = pos[destino_nome][1] - carro["y"]
+   # dist = math.hypot(dx, dy)
+   # if dist < VELOCIDADE_CARRO * tempo_multiplier:
+    ##    carro["x"], carro["y"] = pos[destino_nome]
+  #      return True
+ #   carro["x"] += VELOCIDADE_CARRO * tempo_multiplier * dx / dist
+  #  carro["y"] += VELOCIDADE_CARRO * tempo_multiplier * dy / dist
+ #   return False
 
-def mover_carro(carro, pos, destino_nome, tempo_multiplier):
+#
+def mover_carro(carro, pos, destino_nome, vel,tempo_multiplier):
     if destino_nome is None:
         return True
+   
     dx = pos[destino_nome][0] - carro["x"]
     dy = pos[destino_nome][1] - carro["y"]
     dist = math.hypot(dx, dy)
-    if dist < VELOCIDADE_CARRO * tempo_multiplier:
+
+    if dist < (vel/ FPS) * tempo_multiplier:
         carro["x"], carro["y"] = pos[destino_nome]
         return True
-    carro["x"] += VELOCIDADE_CARRO * tempo_multiplier * dx / dist
-    carro["y"] += VELOCIDADE_CARRO * tempo_multiplier * dy / dist
+
+    carro["x"] += (vel / FPS) * dx / dist
+    carro["y"] += (vel / FPS) * dy / dist
     return False
 
 # ------------------------------
 # Simulação principal
 # ------------------------------
-def simular(grafo, max_pedidos=50, geracao_intervalo=2000):
-    pos = gerar_posicoes(grafo)
-    carros=carregar_carros();
+def simular(grafo, max_pedidos=50, geracao_intervalo=9000):
+    pos = gerar_posicoes_geo(grafo)
+    carros=carregar_carros()
 
     # Barra de velocidade
     barra_x = 50         # posição inicial da barra no eixo X
-    barra_y = 850        # posição vertical da barra
+    barra_y = 950        # posição vertical da barra
     barra_largura = 200  # largura total da barra
     barra_altura = 20
     barra_pos = 0.5      # posição relativa da barra (0 a 1)
@@ -109,9 +143,9 @@ def simular(grafo, max_pedidos=50, geracao_intervalo=2000):
     barra_pos = (tempo_multiplier - tempo_min) / (tempo_max - tempo_min)
 
     # Carregar imagens das pessoas
-    img_normal = pygame.image.load("pessoa_normal.png").convert()
-    img_urgente = pygame.image.load("pessoa_urgente.png").convert()
-    img_premium = pygame.image.load("pessoa_premium.png").convert()
+    img_normal = pygame.image.load("pessoa_normal.png").convert_alpha()
+    img_urgente = pygame.image.load("pessoa_urgente.png").convert_alpha()
+    img_premium = pygame.image.load("pessoa_premium.png").convert_alpha()
 
     # Redimensionar para ficar pequeno (20x20, por exemplo)
     img_normal = pygame.transform.scale(img_normal, (70, 70))
@@ -184,14 +218,27 @@ def simular(grafo, max_pedidos=50, geracao_intervalo=2000):
             total_pedidos += 1
 
         # --- Desenhar arestas ---
-        for nodo in grafo.m_graph:
-            for adj, _, _ in grafo.m_graph[nodo]:
-                pygame.draw.line(screen, GRAY, pos[nodo], pos[adj], 40)
+        for nodo in grafo.getGraph():
+            for adj,dist, vel in grafo.getGraph()[nodo]:
+
+                # Escolher cor pela velocidade
+                if vel <= 20:
+                    cor = (255, 0, 0)          # vermelho
+                elif vel <= 40:
+                    cor = (255, 165, 0)        # laranja
+                else:
+                    cor = (0, 180, 0)          # verde
+
+                largura = 6  # mesma largura para todas
+
+                pygame.draw.line(screen, cor, pos[nodo], pos[adj], largura)
+
+
 
         # --- Desenhar nós ---
         for nodo, (x, y) in pos.items():
-            pygame.draw.circle(screen, BLACK, (x, y), NODE_RADIUS)
-            screen.blit(font.render(nodo, True, BLACK), (x - NODE_RADIUS, y - NODE_RADIUS - 15))
+            pygame.draw.circle(screen,(0,0,156), (x, y), NODE_RADIUS)
+            screen.blit(font.render(nodo, True, BLACK), ( x-NODE_RADIUS, y + NODE_RADIUS+ 10 ))
 
         # --- Atualizar carros ---
         for carro in carros:
@@ -199,32 +246,59 @@ def simular(grafo, max_pedidos=50, geracao_intervalo=2000):
             if carro["pedido"] is None and pedidos:
                 pedido = pedidos.pop(0)
                 carro["pedido"] = pedido
-                caminho = grafo.procura_Dijkstra(pedido.origem, pedido.destino)[0]
+                caminho=grafo.procura_Dijkstra(carro['atual'],pedido.getOrigem())[0]
+                caminho.extend(grafo.procura_Dijkstra(pedido.getOrigem(), pedido.getDestino())[0])
                 carro["caminho"] = caminho
-                carro["destino"] = caminho[1] if len(caminho) > 1 else caminho[0]
+                # Guardar pares (nóAtual, nóSeguinte, velocidade)
+                carro["caminho_detalhes"] = []
+               
+                for i in range(len(caminho)-1):
+                    a = caminho[i]
+                    b = caminho[i + 1]
 
-                # Remover cliente da lista de espera na origem
-                clientes_ativos = [c for c in clientes_ativos if c["pedido"] != pedido]
+                    # Buscar velocidade real da aresta
+                    for adj, dist, vel in grafo.getGraph()[a]:
+                        if adj == b:
+                            # Guarda (nodeAtual, nodeSeguinte, velocidade)
+                            carro["caminho_detalhes"].append((a, b, vel))
+                            break
+
+
+                carro["destino"] = caminho[1] if len(caminho) > 1 else caminho[0]
 
                 # Adicionar à lista de desembarque
                 clientes_desembarcando.append({"pedido": pedido, "timer": 0})
 
+                
+
             # Mover carro
             if carro["caminho"]:
                 destino_nome = carro["caminho"][0]
-                chegou = mover_carro(carro, pos, destino_nome,tempo_multiplier)
+               # Determinar velocidade real desta aresta
+                if carro["caminho_detalhes"]:
+                    a, b, vel = carro["caminho_detalhes"][0]   # vel está em m/s
+                    
+                chegou = mover_carro(carro, pos, destino_nome, vel, tempo_multiplier)
+
                 if chegou:
                     carro["atual"] = destino_nome
+                    # Se o carro chegou na origem do pedido → embarcar cliente
+                    if carro["pedido"] is not None:
+                        pedido = carro["pedido"]
+                        if carro["atual"] == pedido.getOrigem():
+                            clientes_ativos = [c for c in clientes_ativos if c["pedido"] != pedido]
                     carro["caminho"].pop(0)
+                    if carro["caminho_detalhes"]:
+                        carro["caminho_detalhes"].pop(0)
                     if carro["caminho"] == []:
                         carro["pedido"] = None
                         carro["destino"] = None
 
             # Desenhar carro
             if carro["tipo"] == "Elétrico":
-                carro_img = pygame.image.load("carro_eletrico.png").convert()
+                carro_img = pygame.image.load("carro_eletrico.png").convert_alpha()
             else:
-                carro_img = pygame.image.load("carro_combustao.png").convert()
+                carro_img = pygame.image.load("carro_combustao.png").convert_alpha()
             carro_img = pygame.transform.scale(carro_img, (70, 70))
             rect = carro_img.get_rect(center=(int(carro["x"]), int(carro["y"])))
             screen.blit(carro_img, rect)
@@ -233,16 +307,16 @@ def simular(grafo, max_pedidos=50, geracao_intervalo=2000):
         # --- Desenhar clientes ativos (na origem) ---
         for cliente in clientes_ativos:
             pedido = cliente["pedido"]
-            x, y = pos[pedido.origem]
+            x, y = pos[pedido.getOrigem()]
 
             # Selecionar imagem conforme prioridade
             img = {
                 "normal": img_normal,
                 "urgente": img_urgente,
                 "premium": img_premium
-            }[pedido.prioridade]
+            }[pedido.getPrioridade()]
 
-            rect = img.get_rect(center=(x, y))
+            rect = img.get_rect(center=(x, y-30))
             screen.blit(img, rect)
 
 
@@ -259,7 +333,7 @@ def simular(grafo, max_pedidos=50, geracao_intervalo=2000):
                     "premium": img_premium
                 }[pedido.prioridade]
                 # Centrar a imagem na posição (x, y)
-                rect = img.get_rect(center=(x, y))
+                rect = img.get_rect(center=(x, y-30))
                 # Desenhar
                 screen.blit(img, rect)
             else:

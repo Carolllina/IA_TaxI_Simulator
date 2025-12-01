@@ -22,6 +22,12 @@ class Node:
 
     def getName(self):
         return self.m_name
+    
+    def getLon(self):
+        return self.longitude
+    
+    def getLat(self):
+        return self.latitude
 
     def __eq__(self, other):
         return self.m_name == other.m_name

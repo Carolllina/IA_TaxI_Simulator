@@ -89,6 +89,9 @@ class Graph:
     def getNodes(self):
         return self.m_nodes
 
+
+    def getGraph(self):
+        return self.m_graph;
     #######################
     #    devolver o custo de uma aresta
     #######################
