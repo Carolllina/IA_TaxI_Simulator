@@ -60,11 +60,7 @@ def main():
         carros.append(carro)
         custos.append(0)
     
-
-
-
     
-
     saida = -1
     modifiedEdges = list()
     while saida != 0:
