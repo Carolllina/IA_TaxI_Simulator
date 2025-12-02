@@ -3,9 +3,7 @@ from node import Node
 from Pedidos import Pedido
 import json
 import re
-import math
-
-
+from random import randint 
 
 
 
@@ -20,6 +18,16 @@ def main():
 
     id_para_nome = {n["id"]: n["nome"] for n in grafo_json["nodes"]}
     id_para_coord = {n["id"]: (n["lat"], n["lon"]) for n in grafo_json["nodes"]}
+
+    def construir_indice_edges_nome(grafo_json):
+        edgesHashTable = {}
+        for e in grafo_json["edges"]:
+            nome_origem = id_para_nome[e["origem"]]
+            nome_destino = id_para_nome[e["destino"]]
+            edgesHashTable[(nome_origem, nome_destino)] = e
+        return edgesHashTable
+
+    edgesHashTable = construir_indice_edges_nome(grafo_json)
 
 
     for edge in grafo_json["edges"]:
@@ -58,9 +66,42 @@ def main():
     
 
     saida = -1
+    modifiedEdges = list()
     while saida != 0:
         pedido:Pedido = Pedido().pedidoRandom()
         print(str(pedido)+"\n")
+        possivelCongestionamento = randint(1,25)
+        if len(modifiedEdges) != 0:
+            # 16% chance de acabar um congestionamento          
+            # if(possivelCongestionamento > 20 and possivelCongestionamento < 25):
+            if(True):
+
+                edgeIndex = randint(0, len(modifiedEdges) - 1)            
+                ((adj, dist, vel),origem,edgeIndexToModifie) = modifiedEdges[edgeIndex]
+                normalVel = edgesHashTable[(origem, adj)]["velocidade"]
+                g.m_graph[origem][edgeIndexToModifie] = (adj,dist,normalVel)
+                modifiedEdges.pop(edgeIndex)
+
+                    
+                    
+                     
+        # 4% chance de haver um congestionamento podemos parameterizar esta percentagem  
+        if(possivelCongestionamento == 25):                
+            indice = possivelCongestionamento % len(g.m_nodes)
+            nodo = g.m_nodes[indice]
+            nome = nodo.getName()
+    
+            # lista de arestas do nodo
+            arestas = g.m_graph[nome]
+    
+            # escolher uma aresta aleatória
+            edgeIndex = randint(0, len(arestas) - 1)
+                
+            (adj, dist, vel) = arestas[edgeIndex]
+            arestas[edgeIndex] = (adj, dist, vel / 2)
+            modifiedEdges.append((arestas[edgeIndex],nome,edgeIndex))
+        
+        
         print("1-Imprimir Grafo")
         print("2-Desenhar Grafo")
         print("3-Imprimir  nodos de Grafo")
@@ -100,7 +141,7 @@ def main():
         elif saida == 7:
             inicio = input("Nodo inicial->")
             fim = input("Nodo final->")
-            print(g.procura_aStar(inicio, fim))
+            print(g.procura_aStar(inicio.strip(), fim.strip()))
             l = input("prima enter para continuar")
         elif saida == 8:
             inicio = input("Nodo inicial->")
