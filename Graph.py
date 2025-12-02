@@ -125,7 +125,7 @@ class Graph:
     def getNeighbours(self, nodo):
         lista = []      #lista vazia que será usada para armazenar os vizinhos encontrados
         for (adjacente, distancia,velocidade) in self.m_graph[nodo]:
-            lista.append((adjacente, distancia/(velocidade/3.6)))     #adiciona uma linhas contendo o nó adjacente e o peso da aresta na lista
+            lista.append((adjacente, (distancia/velocidade)*3600))     #adiciona uma linhas contendo o nó adjacente e o peso da aresta na lista
         return lista
 
     ###########################

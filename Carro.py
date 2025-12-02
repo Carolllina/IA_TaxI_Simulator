@@ -1,4 +1,5 @@
 from Graph import Graph
+from Pedidos import Pedido
 import time
 
 class Carro:
@@ -15,7 +16,7 @@ class Carro:
         self.ultimoPedido = None #Criei este campo para debug, não sei se vale a pena manter
         self.distanciaPercorridaTotal = 0 
         self.nPedidosCompletos = 0 #este e o campo de cima para calcular a média da distância percorrida por pedido
-
+        self.tempoEmServico = 0
 
     @classmethod
     def from_dict(cls, d: dict):
@@ -36,7 +37,7 @@ class Carro:
         out = out + "dist Max: "+str(self.distanciaMaxima)+"; dist Restante Possível: "+str(self.distanciaRestante)+";\n"
         out = out + "nodo Atual: "+str(self.nodoAtual)+ "; lugares: "+str(self.lugares)+";\n"
         out = out + "percurso: "+str(self.percurso)+";\n"
-        out = out + "dist Ate Prox Nodo: "+str(self.distanciaAteProximoNodo)+";\n"
+        out = out + "dist Ate Prox Nodo: "+str(self.distanciaAteProximoNodo)+";tempo em serviço: "+str(self.tempoEmServico)+";\n"  
         return out
     
     #Devolve se um carro está ocupado ou não
@@ -46,6 +47,30 @@ class Carro:
     #Verifica se um carro está ocupado
     def ocupado(self):
         return not self.livre()
+    
+    #Verifica se o carro consegue satisfazer o pedido dado, devolve um booleano com a resposta
+    def satisfazPedido(self, pedido : Pedido, distanciaOrigDest : float):
+        livre = self.livre()
+        lugaresSuficientes = self.lugares >= pedido.numPassageiros
+        #esta distância é a base apenas, entre o cliente e o seu destino, sem a distância do carro ao cliente
+        conseguePercorrerDistancia =  self.distanciaRestante > distanciaOrigDest + 50 # 50km são a margem
+        tipoCorreto = pedido.carro == "Combustão" or (pedido.carro == self.tipo)
+        return livre and lugaresSuficientes and conseguePercorrerDistancia and tipoCorreto
+
+    #Verifica se o carro já está com a bateria/depósito a menos de 30% ou 20%
+    def poucaAutonomiaRestante(self):
+        if self.distanciaRestante < self.distanciaMaxima*0.2:
+            return 0.2
+        elif self.distanciaRestante < self.distanciaMaxima*0.3:
+            return 0.1
+        else :
+            return 0
+
+    #Calcula a média da distância percorrida por pedido
+    def distanciaMediaPorPedido(self):
+        if self.nPedidosCompletos == 0:
+            return 0
+        return self.distanciaPercorridaTotal/self.nPedidosCompletos
 
     #Atualiza o carro, consuante ele se move ao longo do tempo
     def atualizarCarro (self, g : Graph, seg : int):
@@ -64,6 +89,7 @@ class Carro:
             excesso : float = movimento - self.distanciaAteProximoNodo
             self.distanciaAteProximoNodo -= movimento
             self.distanciaPercorridaTotal += movimento
+            self.tempoEmServico += seg
 
             #Caso o carro tenha chegado ao nó seguinte
             if self.distanciaAteProximoNodo <= 0:
@@ -75,11 +101,16 @@ class Carro:
                     self.distanciaAteProximoNodo = 0
                     self.nPedidosCompletos += 1
                     print("Um cliente entregue :D")
+                    #time.sleep(1)
 
                 #Caso não esteja, atualiza a distancia até ao próximo nó para ser igual ao custo (distância) da aresta que vamos agora percorrer
                 else:
-                    aresta = g.get_edge(self.nodoAtual,self.percurso[0])
                     
+                    #Inserir aqui o possível recalculo do A*  
+
+
+
+                    aresta = g.get_edge(self.nodoAtual,self.percurso[0])
                     #Caso em que não encontrou caminho entre o nodo atual e o percurso[0] (Erro)
                     if (aresta == None):
                         print("Pedido = "+str(self.ultimoPedido))
@@ -88,15 +119,3 @@ class Carro:
                         print("Aresta = "+str(aresta))
                     
                     self.distanciaAteProximoNodo = aresta[1] # a distancia é o 2º elemento da aresta, vem em metros, guardamos em km
-
-                #Tentar eliminar as repetições desnecessárias
-                #while (len(self.percurso) > 0 and self.percurso[0] == self.nodoAtual):
-                #    print("\nNodo Atual = "+str(self.nodoAtual)+" id do carro = "+str(self.id))
-                #    print("Percurso atual a dar pop (visão pré pop) = "+str(self.percurso))
-                #    self.percurso.pop(0)
-
-    #Calcula a média da distância percorrida por pedido
-    def distanciaMediaPorPedido(self):
-        if self.nPedidosCompletos == 0:
-            return 0
-        return self.distanciaPercorridaTotal/self.nPedidosCompletos

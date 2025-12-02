@@ -55,21 +55,15 @@ def main():
         carros.append(Carro.from_dict(carro_dict))
         custos.append(0)
 
-    
+    #Para testar só com 1 carro
     carros2:list[Carro] = [(Carro (0, "Combustão", 500, 500, "Parque de Estacionamento Central", 4, [], 0))]
 
 
-    estado = Estado (g, carros2)
-    
-    pedido = Pedido().pedidoRandom()
-    pedidos : list[(Pedido)] = []
-    pedidos.append(pedido)
+    estado = Estado (g, carros,[])
 
-    nPedidos : int = 0
 
     saida = -1
     while saida != 0:
-        print(str(pedido)+"\n")
         print("1-Imprimir Grafo")
         print("2-Desenhar Grafo")
         print("3-Imprimir  nodos de Grafo")
@@ -122,32 +116,14 @@ def main():
             print(g.procura_Dijkstra(inicio, fim))
             l = input("prima enter para continuar")
         elif saida == 10:
-            while (True):
-                estado.atualizaTodosCarros()
-                #Há carros imediatamente disponíveis e há carros com gasolina/bateria
-                if (not estado.todosCarrosOcupados()) and (not estado.todosSemDistanciaRestanteSuficiente(55)):
-                    if len(pedidos) == 0:
-                        pedido = Pedido().pedidoRandom()
-                        pedidos.append(pedido)
-                    if estado.escolherCarro(pedidos[0]):#True => pedido aceite
-                        nPedidos += 1
-                        pedidos.pop(0)
-                    elif estado.todosCarrosLivres():
-                        print("Não dá para aceitar mais pedidos...\n")
-                        pedidos.pop(0)
-                #Não há carros com gasolina/bateria mas há disponíveis(já acabaram todos de trabalhar)
-                elif not estado.todosCarrosOcupados() and estado.todosSemDistanciaRestanteSuficiente(55):
-                    print(estado.carros[0])
-                    print("Não dá para aceitar mais pedidos no estado atual...\n")
-                    for carro in estado.carros:
-                        print(carro.distanciaRestante)
-                    todasAsMedias = estado.todasAsMediasPorId()
-                    print("\nmedias = "+str(todasAsMedias))
-                    print("carro que menos andou por pedido em média = "+str(todasAsMedias.index(min(todasAsMedias))))
-                    print("Número de pedidos completos = " + str(nPedidos)+"\n")
-                    break
-                    
+            continua = True
+            while (continua):
+                continua = estado.atualizaEstado()
                 #time.sleep(1)
+            for carro in estado.carros:
+                print (carro.distanciaRestante)
+                print (carro.tempoEmServico)
+            print (estado.todasAsMediasPorId())
         else:
             print("you didn't add anything")
             l = input("prima enter para continuar")
