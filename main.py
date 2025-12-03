@@ -120,7 +120,8 @@ def main():
             while (continua):
                 continua = estado.atualizaEstado()
                 #time.sleep(1)
-            for carro in estado.carros:
+            for carro in estado.carrosLivres:
+                print (carro.distanciaPercorridaTotal)
                 print (carro.distanciaRestante)
                 print (carro.tempoEmServico)
             print (estado.todasAsMediasPorId())
