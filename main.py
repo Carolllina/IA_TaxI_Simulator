@@ -1,11 +1,12 @@
 from Graph import Graph
 from node import Node
 from Pedidos import Pedido
+from Estado import Estado
+from Carro import Carro
 import json
+import time
 import re
 import math
-
-
 
 
 
@@ -41,26 +42,28 @@ def main():
             lat_destino,
             lon_destino
         )
-    carros:list[dict] = list()
-    with open("carros.json", "r", encoding="utf-8") as f:
-        carros_json = json.load(f)
+
     
     #Lista de custos para cada carro (o índice do custo é o id do carro)
     custos:list[(float)] = list()
 
-    for carro in carros_json["carros"]:
-        carros.append(carro)
+    carros: list[Carro] = []
+    with open("carros.json", "r", encoding="utf-8") as f:
+        carros_json = json.load(f)
+
+    for carro_dict in carros_json["carros"]:
+        carros.append(Carro.from_dict(carro_dict))
         custos.append(0)
-    
+
+    #Para testar só com 1 carro
+    carros2:list[Carro] = [(Carro (0, "Combustão", 500, 500, "Parque de Estacionamento Central", 4, [], 0))]
 
 
+    estado = Estado (g, carros,[])
 
-    
 
     saida = -1
     while saida != 0:
-        pedido:Pedido = Pedido().pedidoRandom()
-        print(str(pedido)+"\n")
         print("1-Imprimir Grafo")
         print("2-Desenhar Grafo")
         print("3-Imprimir  nodos de Grafo")
@@ -70,7 +73,7 @@ def main():
         print("7-A*")
         print("8-Gulosa")
         print("9-Dijkstra")
-        print("10-Dijkstra do pedido")
+        print("10-Passar tempo no estado")
         print("0-Saír")
 
         saida = int(input("introduza a sua opcao-> "))
@@ -113,41 +116,15 @@ def main():
             print(g.procura_Dijkstra(inicio, fim))
             l = input("prima enter para continuar")
         elif saida == 10:
-            #Atualização dos custos, considerando apenas o caminho do cliente
-            inicio = pedido.origem
-            fim = pedido.destino
-            resultado = g.procura_aStar(inicio, fim)
-            #print(resultado)
-            for index, custo in enumerate(custos):
-                custos[index] = resultado[1]
-
-            #Adição do custo do caminho entre a posição inicial do carro e a do cliente
-            fim = inicio
-            for carro in carros:
-                #filtro de carros em uso / sem gasolina / demasiado pequenos -> um if?
-                inicio:str = carro["posicao"]
-                custoCarroAteCliente:float = g.procura_aStar(inicio, fim)[1]
-                #Momento da atualização do custo consuante os lugares utilizados vs disponíveis
-                #TO DO
-                pesoLugaresUtilizados:float = 1.2 - pedido.numPassageiros/carro["lugares"] *0.2 #TO DO
-                (horas, minutos) = re.findall("\d+",pedido.horario)
-                pesoDemora:float = 1 #TO DO
-
-                custos[carro["id"]] += round(pesoLugaresUtilizados * pesoDemora * custoCarroAteCliente, 2)
-
-            print("\n\n\n")
-            print(custos)
-            
-            #Seleção do carro a utilizar, selecionando aquele com menor custo
-            minimo = min(custos)
-            idCarro = custos.index(minimo)
-            print ("\n"+"Id do carro selecionado:"+str(idCarro)+"; Custo:"+str(minimo))
-            #print(carros[idCarro])
-
-            #Atualização da posição atual do carro (assume teletransporte lol, sem conceito de tempo)
-            carros[idCarro]["posicao"] = pedido.destino
-            #print(carros[idCarro])
-            l = input("prima enter para continuar")
+            continua = True
+            while (continua):
+                continua = estado.atualizaEstado()
+                #time.sleep(1)
+            for carro in estado.carrosLivres:
+                print (carro.distanciaPercorridaTotal)
+                print (carro.distanciaRestante)
+                print (carro.tempoEmServico)
+            print (estado.todasAsMediasPorId())
         else:
             print("you didn't add anything")
             l = input("prima enter para continuar")
