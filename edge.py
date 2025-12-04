@@ -1,5 +1,4 @@
 from random import randint 
-from Graph import Graph 
 
 
 
@@ -65,7 +64,7 @@ class Edge:
         self.contingencia = True
         Edge.modifiedEdges.append((self, nome, edgeIndex))
         
-    def cancelarCongestionamento(self,origem,indexEdge,gOriginal: Graph):
+    def cancelarCongestionamento(self,origem,indexEdge,gOriginal):
         normalVel = gOriginal.m_graph[origem][indexEdge].velocidade
         self.velocidade = normalVel
         self.contingencia = False

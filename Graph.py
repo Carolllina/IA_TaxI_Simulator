@@ -91,7 +91,7 @@ class Graph:
     def getNeighbours(self, nodo):
         lista = []
         for edge in self.m_graph[nodo]:
-            tempo = edge.distancia / (edge.velocidade / 3.6)
+            tempo = (edge.distancia / edge.velocidade) * 3600
             lista.append((edge.adjacente, tempo))
         return lista
 
@@ -283,58 +283,64 @@ class Graph:
 
 
 
-    def procura_BFS(self, start, end):
-        # definir nodos visitados para evitar ciclos
-        visited = set()
-        fila = Queue()
+    # def procura_BFS(self, start, end):
+    #     # definir nodos visitados para evitar ciclos
+    #     visited = set()
+    #     fila = Queue()
 
-        # adicionar o nodo inicial à fila e aos visitados
-        fila.put(start)
-        visited.add(start)
+    #     # adicionar o nodo inicial à fila e aos visitados
+    #     fila.put(start)
+    #     visited.add(start)
 
-        # garantir que o start node nao tem pais...
-        parent = dict()
-        parent[start] = None
+    #     # garantir que o start node nao tem pais...
+    #     parent = dict()
+    #     parent[start] = None
 
-        path_found = False
-        while not fila.empty() and path_found == False:
-            nodo_atual = fila.get()
-            if nodo_atual == end:
-                path_found = True
-            else:
-                for (adjacente, peso) in self.m_graph[nodo_atual]:
-                    if adjacente not in visited:
-                        fila.put(adjacente)
-                        parent[adjacente] = nodo_atual
-                        visited.add(adjacente)
+    #     path_found = False
+    #     while not fila.empty() and path_found == False:
+    #         nodo_atual = fila.get()
+    #         if nodo_atual == end:
+    #             path_found = True
+    #         else:
+    #             for (adjacente, peso) in self.m_graph[nodo_atual]:
+    #                 if adjacente not in visited:
+    #                     fila.put(adjacente)
+    #                     parent[adjacente] = nodo_atual
+    #                     visited.add(adjacente)
 
-        # Reconstruir o caminho
+    #     # Reconstruir o caminho
 
-        path = []
-        if path_found:
-            path.append(end)
-            while parent[end] is not None:
-                path.append(parent[end])
-                end = parent[end]
-            path.reverse()
-            # funçao calcula custo caminho
-            custo = self.calcula_custo(path)
-        return (path, custo)
+    #     path = []
+    #     if path_found:
+    #         path.append(end)
+    #         while parent[end] is not None:
+    #             path.append(parent[end])
+    #             end = parent[end]
+    #         path.reverse()
+    #         # funçao calcula custo caminho
+    #         custo = self.calcula_custo(path)
+    #     return (path, custo)
 
 
-    def procura_DFS(self, start, end, path=[], visited=set()):
-        path.append(start)
-        visited.add(start)
+    # def procura_DFS(self, start, end, path=[], visited=set()):
+    #     path.append(start)
+    #     visited.add(start)
 
-        if start == end:
-            # calcular o custo do caminho funçao calcula custo.
-            custoT = self.calcula_custo(path)
-            return (path, custoT)
-        for (adjacente, peso) in self.m_graph[start]:
-            if adjacente not in visited:
-                resultado = self.procura_DFS(adjacente, end, path, visited)
-                if resultado is not None:
-                    return resultado
-        path.pop()  # se nao encontra remover o que está no caminho......
-        return None
+    #     if start == end:
+    #         # calcular o custo do caminho funçao calcula custo.
+    #         custoT = self.calcula_custo(path)
+    #         return (path, custoT)
+    #     for (adjacente, peso) in self.m_graph[start]:
+    #         if adjacente not in visited:
+    #             resultado = self.procura_DFS(adjacente, end, path, visited)
+    #             if resultado is not None:
+    #                 return resultado
+    #     path.pop()  # se nao encontra remover o que está no caminho......
+    #     return None
     
+    #Devolve a aresta do nodo1 ao nodo2, se existir
+    def get_edge(self, node1, node2) -> Edge | None:
+        for edge in self.m_graph[node1]:
+            if edge.adjacente == node2:
+                return edge
+        return None

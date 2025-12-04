@@ -2,9 +2,16 @@ from Graph import Graph
 from node import Node
 from Pedidos import Pedido
 from edge import Edge
+from Estado import Estado
+from Carro import Carro
 import json
+import time
 import re
 from random import randint 
+import math
+
+
+
 
 
 def main():
@@ -63,32 +70,31 @@ def main():
     with open("carros.json", "r", encoding="utf-8") as f:
         carros_json = json.load(f)
 
-    custos = []
+    
+    #Lista de custos para cada carro (o índice do custo é o id do carro)
+    custos:list[(float)] = list()
 
-    for carro in carros_json["carros"]:
-        carros.append(carro)
+    carros: list[Carro] = []
+    with open("carros.json", "r", encoding="utf-8") as f:
+        carros_json = json.load(f)
+
+    for carro_dict in carros_json["carros"]:
+        carros.append(Carro.from_dict(carro_dict))
         custos.append(0)
+
+    #Para testar só com 1 carro
+    carros2:list[Carro] = [(Carro (0, "Combustão", 500, 500, "Parque de Estacionamento Central", 4, [], 0))]
+
+
+    estado = Estado (g, gOriginal,carros,[])
+
 
     saida = -1
 
     while saida != 0:
-        pedido:Pedido = Pedido().pedidoRandom()
-        print(str(pedido)+"\n")
+        # pedido:Pedido = Pedido().pedidoRandom()
+        # print(str(pedido)+"\n")
 
-        possivelCongestionamento = randint(1,25)
-
-        # Remover congestionamento 16%
-        if len(Edge.modifiedEdges) != 0:
-            if True:  
-                edge, origem, indexEdge = Edge.modifiedEdges.pop(randint(0, len(Edge.modifiedEdges)-1))
-                g.m_graph[origem][indexEdge].cancelarCongestionamento(origem,indexEdge,gOriginal)
-
-
-        # Gerar congestionamento 4%
-        if possivelCongestionamento < 25:
-            (edge,nome,edgeIndex) = g.getRandomEdge(possivelCongestionamento)
-            # reduzir velocidade
-            edge.congestionarEdge(nome,edgeIndex)
 
         print("1-Imprimir Grafo")
         print("2-Desenhar Grafo")
@@ -99,7 +105,7 @@ def main():
         print("7-A*")
         print("8-Gulosa")
         print("9-Dijkstra")
-        print("10-Dijkstra do pedido")
+        print("10-Passar tempo no estado")
         print("0-Saír")
 
         saida = int(input("introduza a sua opcao-> "))
@@ -153,35 +159,15 @@ def main():
             input("prima enter para continuar")
 
         elif saida == 10:
-            inicio = pedido.origem
-            fim = pedido.destino
-            resultado = g.procura_aStar(inicio, fim)
-
-            for index in range(len(custos)):
-                custos[index] = resultado[1]
-
-            # custo carro até cliente
-            fim = inicio
-            for carro in carros:
-                inicio = carro["posicao"]
-                custoCarroAteCliente = g.procura_aStar(inicio, fim)[1]
-
-                (horas, minutos) = re.findall("\d+", pedido.horario)
-                pesoLugaresUtilizados = 1.2 - pedido.numPassageiros/carro["lugares"] * 0.2
-                pesoDemora = 1  
-
-                custos[carro["id"]] += round(pesoLugaresUtilizados * pesoDemora * custoCarroAteCliente, 2)
-
-            print("\n\n\n")
-            print(custos)
-            
-            minimo = min(custos)
-            idCarro = custos.index(minimo)
-            print ("\n"+"Id do carro selecionado:"+str(idCarro)+"; Custo:"+str(minimo))
-
-            carros[idCarro]["posicao"] = pedido.destino
-            input("prima enter para continuar")
-
+            continua = True
+            while (continua):
+                continua = estado.atualizaEstado()
+                # time.sleep(1)
+            for carro in estado.carrosLivres:
+                print (carro.distanciaPercorridaTotal)
+                print (carro.distanciaRestante)
+                print (carro.tempoEmServico)
+            print (estado.todasAsMediasPorId())
         else:
             print("you didn't add anything")
             input("prima enter para continuar")
