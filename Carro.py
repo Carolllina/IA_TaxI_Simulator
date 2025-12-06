@@ -53,9 +53,9 @@ class Carro:
         livre = self.livre()
         lugaresSuficientes = self.lugares >= pedido.numPassageiros
         #esta distância é a base apenas, entre o cliente e o seu destino, sem a distância do carro ao cliente
-        conseguePercorrerDistancia =  self.distanciaRestante > distanciaOrigDest + 50 # 50km são a margem
+        #conseguePercorrerDistancia =  self.distanciaRestante > distanciaOrigDest + 50 # 50km são a margem
         tipoCorreto = pedido.carro == "Combustão" or (pedido.carro == self.tipo)
-        return livre and lugaresSuficientes and conseguePercorrerDistancia and tipoCorreto
+        return livre and lugaresSuficientes and tipoCorreto
 
     #Verifica se o carro já está com a bateria/depósito a menos de 30% ou 20%
     def poucaAutonomiaRestante(self) -> float:

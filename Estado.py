@@ -2,6 +2,7 @@ import sys
 from Graph import Graph
 from node import Node
 from Pedidos import Pedido
+from Abastecimento import Abastecimento
 from Carro import Carro
 import random
 import time
@@ -119,9 +120,14 @@ class Estado:
     #atualizando-lhe informações como o percurso a fazer e distância do próximo nó
     def escolherCarro (self, pedido : Pedido) -> bool:
 
+        postos = ["Posto Galp Avenida", "Posto Repsol Variante"]
+        abast = Abastecimento(postos)
+
         custos:list[(float)] = list()
         melhorCaminho:list[list[(str)]] = list()  
         distancias:list[(float)] = list()
+        distanciaCarroCliente: list[(float)] = list()
+
 
         #Atualização dos custos, considerando apenas o caminho do cliente
         inicio = pedido.origem 
@@ -132,12 +138,15 @@ class Estado:
             custos.append(tempo)
             melhorCaminho.append(caminho)
             distancias.append(distancia)
+            distanciaCarroCliente.append(distancia)                 
 
         #print(custos)
 
 
         #Adição do custo do caminho entre a posição inicial do carro e a do cliente
         fim = inicio
+
+
         for carro in self.carrosLivres:
 
             #lista de carros livres não dá garantias de que id = posição no array
@@ -149,7 +158,9 @@ class Estado:
                 inicio:str = carro.nodoAtual
                 (caminho, distanciaCarroAteCliente, custoCarroCliente) = self.grafo.procura_aStar(inicio, fim)
                 #Verifica se, com o extra do caminho do carro ao cliente, continua a fazer sentido escolher este carro
-                if carro.distanciaRestante > distanciaCarroAteCliente + distancias[indice] + 50:
+                #carro.distanciaRestante > distanciaCarroAteCliente + distancias[indice] + 50
+                if ((abast.carro_gasolina_insuficiente_viagem(self.grafo, carro, custoCarroaoCliente, distancia, pedido.destino))):
+                    print("O carro selecionado nao tem gasolina suficiente. \n")
                     #Guardar uma lista dos caminhos de cada carro, para saber o caminho que o melhor irá percorrer no final
                     if caminho[0] != melhorCaminho[indice][0] and len(melhorCaminho[indice]) > 1:#Ter em causa o caso do carro começar já no nodo do cliente
                         melhorCaminho[indice] = caminho + melhorCaminho[indice][1:]
@@ -190,6 +201,38 @@ class Estado:
         carro = self.carrosLivres[indiceCarro]
         #print ("\nId do carro selecionado:"+str(indiceCarro)+"; Custo:"+str(minimo))
         #print(carros[indiceCarro])
+        carro = self.carrosLivres[indiceCarro]
+        carros_ordenados = sorted(range(len(custos)), key=lambda i: custos[i])
+        custoCarroaoCliente = distanciaCarroCliente[indiceCarro]
+        #verificar aqui se ele ficou com pouca gasolina e se ele nao tem gasolina 
+        # O carro nao tem gasolina suficiente para a viagem  então vai ser escolhido outro e mandado esse atestar
+        if(abast.carro_gasolina_insuficiente_viagem(g, carro, custoCarroaoCliente, distanciaOrigemCDestinoC, pedido.destino)):
+            print("O carro selecionado não tem gasolina suficiente. \n")
+            for cs in carros_ordenados[1:]:
+                # Se este carro já tem gasolina suficiente, escolhe-o
+                if abast.carro_gasolina_suficiente_viagem_posto(g, self.carrosLivres[cs], custoCarroaoCliente, distanciaOrigemCDestinoC, pedido.destino):
+                    carroSuplente = cs
+                    print("Carro Suplente:", carroSuplente)
+                    break
+            print("O id do segundo melhor carro é: " + str(carroSuplente) + " e este vai realizar o pedido")
+            abast.abastecer_se_preciso(g, carro)
+            self.carrosLivres[carroSuplente]["posicao"] = pedido.destino
+        #O carro tem gasolina suficiente para a viagem o posto e + um pouco mas no fim vai atestar
+        elif(abast.carro_gasolina_suficiente_viagem_posto(g, carro, custoCarroaoCliente, distanciaOrigemCDestinoC, pedido.destino)):
+            #Atualização da posição atual do carro (assume teletransporte lol, sem conceito de tempo)
+            carro["posicao"] = pedido.destino
+            abast.abastecer_se_preciso(g,carro)
+            print("O carro selecionado" + str(indiceCarro) + "realizou a viagem e foi abastecido.")
+        else:
+            print("\n O carro escolhido tem gasolina suficiente para realizar a viagem sem precisar de abastecer no fim")
+            carro["posicao"] = pedido.destino
+
+
+
+
+
+
+
 
         carro.percurso = melhorCaminho[indiceCarro]
         if carro.percurso[0] == carro.nodoAtual : 
