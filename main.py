@@ -56,10 +56,15 @@ def main():
         custos.append(0)
 
     #Para testar só com 1 carro
-    carros2:list[Carro] = [(Carro (0, "Combustão", 500, 500, "Parque de Estacionamento Central", 4, [], 0))]
+    carros2:list[Carro] = [(Carro (0, "Elétrico", 500, 500, "Parque de Estacionamento Central", 4, [], 0)),
+                           (Carro (1, "Elétrico", 600, 600, "Parque do Braga Parque", 4, [], 0)),
+                           (Carro (2, "Elétrico", 500, 500, "Parque do Braga Parque", 4, [], 0)),
+                           (Carro (3, "Elétrico", 500, 500, "Parque de Estacionamento Central", 4, [], 0)),
+                           (Carro (4, "Elétrico", 700, 700, "Parque do Braga Parque", 7, [], 0)),
+                           (Carro (5, "Elétrico", 500, 500, "Parque de Estacionamento Central", 4, [], 0))]
 
 
-    estado = Estado (g, carros,[])
+    estado = Estado (g, carros2,[])
 
 
     saida = -1
@@ -74,6 +79,7 @@ def main():
         print("8-Gulosa")
         print("9-Dijkstra")
         print("10-Passar tempo no estado")
+        print("11-Aleatorizar o estado inicial dos carros")
         print("0-Saír")
 
         saida = int(input("introduza a sua opcao-> "))
@@ -116,15 +122,31 @@ def main():
             print(g.procura_Dijkstra(inicio, fim))
             l = input("prima enter para continuar")
         elif saida == 10:
-            continua = True
-            while (continua):
-                continua = estado.atualizaEstado()
+            i = 0
+            while ( i < 86400):
+                estado.atualizaEstado()
+                i += 1
                 #time.sleep(1)
+            print(" id | distanciaTotal | distanciaRestanteNow | segundosEmMovimento")
+            for carro in estado.carrosLivres+estado.carrosOcupados:
+                print(
+                    f"{carro.id:^4d}|"
+                    f"{carro.distanciaPercorridaTotal:^16.4f}|"
+                    f"{carro.distanciaRestante:^22.4f}|"
+                    f"{carro.tempoEmMovimento:^20d}"
+                )
+            print ("Média da distância percorrida por pedido dos carros:\n"+str(estado.todasAsMediasPorId()))
+            print ("Número de pedidos perdidos: "+str(estado.pedidosPerdidos))
+            print ("Número de pedidos realizados: "+str(estado.pedidosRealizados))
+        elif saida == 11:
+            for carro in estado.carrosOcupados:
+                carro.insereCarroPorID(estado.carrosLivres)
+                estado.carrosOcupados.pop(estado.carrosOcupados.index(carro))
+
             for carro in estado.carrosLivres:
-                print (carro.distanciaPercorridaTotal)
-                print (carro.distanciaRestante)
-                print (carro.tempoEmServico)
-            print (estado.todasAsMediasPorId())
+                carro.aleatorizaPosicaoAutonomia(estado.getNodeNames())
+            
+            l = input("prima enter para continuar")
         else:
             print("you didn't add anything")
             l = input("prima enter para continuar")
