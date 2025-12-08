@@ -17,7 +17,8 @@ class Graph:
         self.m_nodes = []
         self.m_directed = directed
         self.m_graph = {}  
-        self.m_h = {}      
+        self.m_h = {}
+        self.hCache = {}      
 
     def __str__(self):
         out = ""
@@ -112,72 +113,93 @@ class Graph:
         plt.show()
 
 
-    def distancia(self,lat1, lon1, lat2, lon2):
-        R = 6371000
-        dlat = math.radians(lat2 - lat1)
-        dlon = math.radians(lon2 - lon1)
-
-        a = math.sin(dlat/2)**2 + math.cos(math.radians(lat1)) * \
-            math.cos(math.radians(lat2)) * math.sin(dlon/2)**2
-
-        return R * (2 * math.atan2(math.sqrt(a), math.sqrt(1 - a)))
+    def distancia(self, lat1, lon1, lat2, lon2, velocidade_media=11.11):
+        # dx e dy em metros (1 grau ≈ 111.000 m)
+        dx = (lon2 - lon1) * 111000
+        dy = (lat2 - lat1) * 111000
+        distancia_plana = math.sqrt(dx**2 + dy**2)  # distância em metros
+        tempo_estimado = distancia_plana / velocidade_media  # tempo em segundos
+        return tempo_estimado
 
     def getH(self, nodo, destino):
+        key = (nodo,destino)
+        if key in self.hCache:
+            return self.hCache[key] 
         no = self.get_node_by_name(nodo)
         ne = self.get_node_by_name(destino)
-        return self.distancia(no.latitude, no.longitude, ne.latitude, ne.longitude)
+        heuristica = self.distancia(no.latitude, no.longitude, ne.latitude, ne.longitude)
+        self.hCache[key] = heuristica
+        # print("////////////////////////////")
+        # print(nodo, no.latitude, no.longitude)
+        # print(destino, ne.latitude, ne.longitude)
+        # print("////////////////////////////")
+
+        return heuristica
 
     
-    # A*
+
     def procura_aStar(self, start, end):
-        open_list = {start}
-        closed_list = set()
+        openSet = set([start])
+        closedSet = set()
 
         g = {start: 0}
-        parents = {start: start}
+        h = {start: self.getH(start, end)}
+        f = {start: h[start]}
 
-        while open_list:
-            n = None
+        parents = {start: None}
 
-            for v in open_list:
-                if n is None or g[v] + self.getH(v, end) < g[n] + self.getH(n, end):
-                    n = v
+        pq = [(f[start], start)]
 
-            if n is None:
-                print("Path does not exist!")
-                return None
+        expandedCount = 0   
+
+        while openSet:
+            _, n = heapq.heappop(pq)
+
+            if n not in openSet:
+                continue
+
+            # Contar expansão real
+            expandedCount += 1
 
             if n == end:
                 path = []
-                while parents[n] != n:
+                while n is not None:
                     path.append(n)
                     n = parents[n]
-                path.append(start)
                 path.reverse()
+                print("A* - nós expandidos:", expandedCount)
                 return (path, self.calcula_custo(path), g[end])
 
+            openSet.remove(n)
+            closedSet.add(n)
+
             for (m, weight) in self.getNeighbours(n):
-                if m not in open_list and m not in closed_list:
-                    open_list.add(m)
+
+                if m in closedSet:
+                    continue
+
+                tentative_g = g[n] + weight
+
+                if m not in openSet:
+                    openSet.add(m)
                     parents[m] = n
-                    g[m] = g[n] + weight
-                else:
-                    if g[m] > g[n] + weight:
-                        g[m] = g[n] + weight
-                        parents[m] = n
+                    g[m] = tentative_g
+                    h[m] = self.getH(m, end)
+                    f[m] = g[m] + h[m]
+                    heapq.heappush(pq, (f[m], m))
 
-                        if m in closed_list:
-                            closed_list.remove(m)
-                            open_list.add(m)
+                elif tentative_g < g[m]:
+                    parents[m] = n
+                    g[m] = tentative_g
+                    f[m] = tentative_g + h[m]
+                    heapq.heappush(pq, (f[m], m))
 
-            open_list.remove(n)
-            closed_list.add(n)
-
-        print("Path does not exist!")
+        print("A* - nós expandidos:", expandedCount)
         return None
 
+
     
-    # Dijkstra
+
     def procura_Dijkstra(self, start, end):
         dist = {node: float('inf') for node in self.m_graph.keys()}
         parent = {node: None for node in self.m_graph.keys()}
@@ -185,17 +207,21 @@ class Graph:
 
         pq = [(0, start)]
 
+        expandedCount = 0  
+
         while pq:
             custo_atual, nodo_atual = heapq.heappop(pq)
-
             if nodo_atual == end:
                 break
 
             if custo_atual > dist[nodo_atual]:
                 continue
 
+            # Contar expansão real
+            expandedCount += 1
+
             for edge in self.m_graph[nodo_atual]:
-                tempo = edge.distancia / (edge.velocidade / 3.6)
+                tempo = (edge.distancia * 1000) / (edge.velocidade / 3.6)
                 novo_custo = custo_atual + tempo
 
                 if novo_custo < dist[edge.adjacente]:
@@ -203,6 +229,7 @@ class Graph:
                     parent[edge.adjacente] = nodo_atual
                     heapq.heappush(pq, (novo_custo, edge.adjacente))
 
+        # Reconstruir caminho
         path = []
         if dist[end] < float('inf'):
             nodo = end
@@ -211,7 +238,8 @@ class Graph:
                 nodo = parent[nodo]
             path.reverse()
 
-        return (path, dist[end] if path else None, self.calcula_custo(path))
+        print("Dijkstra - nós expandidos:", expandedCount)
+        return (path, self.calcula_custo(path), dist[end] if path else None)
 
        
 

@@ -69,8 +69,3 @@ class Edge:
         self.velocidade = normalVel
         self.contingencia = False
         
-        
-    
-
-    
-        

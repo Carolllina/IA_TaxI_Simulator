@@ -9,7 +9,8 @@ import time
 import re
 from random import randint 
 import math
-
+import os
+import osmnx as ox
 
 
 
@@ -17,6 +18,48 @@ import math
 def main():
     g = Graph()
     gOriginal = Graph()
+    gOSNX = Graph()
+    
+    
+
+    def load_or_download_graph(place_name="Braga, Portugal", file_path="braga.graphml"):
+        if os.path.exists(file_path):
+            G = ox.load_graphml(file_path)
+        else:
+            G = ox.graph_from_place(place_name, network_type="drive")
+            ox.save_graphml(G, file_path)
+        return G
+
+
+
+    def osmnx_to_graph(G, gTarget):
+        for u, v, data in G.edges(data=True):
+            if "length" not in data:
+                continue
+            dist_km = data["length"] / 1000.0
+
+            vel = 50
+
+            lat1 = G.nodes[u].get("y")
+            lon1 = G.nodes[u].get("x")
+            lat2 = G.nodes[v].get("y")
+            lon2 = G.nodes[v].get("x")
+
+            # add edge
+            gTarget.add_edge(
+                str(u), str(v),
+                dist_km,
+                vel,
+                lat1, lon1,
+                lat2, lon2
+            )
+
+    G = load_or_download_graph()
+    osmnx_to_graph(G, gOSNX)
+
+    print(gOSNX.m_graph)    
+   
+
    
     with open("braga.json", "r", encoding="utf-8") as f:
         grafo_json = json.load(f)
@@ -24,15 +67,7 @@ def main():
     id_para_nome = {n["id"]: n["nome"] for n in grafo_json["nodes"]}
     id_para_coord = {n["id"]: (n["lat"], n["lon"]) for n in grafo_json["nodes"]}
 
-    # def construir_indice_edges_nome(grafo_json):
-    #     edgesHashTable = {}
-    #     for e in grafo_json["edges"]:
-    #         nome_origem = id_para_nome[e["origem"]]
-    #         nome_destino = id_para_nome[e["destino"]]
-    #         edgesHashTable[(nome_origem, nome_destino)] = e
-    #     return edgesHashTable
 
-    # edgesHashTable = construir_indice_edges_nome(grafo_json)
 
     for edge_json in grafo_json["edges"]:
         origem_nome = id_para_nome[edge_json["origem"]]
@@ -141,9 +176,18 @@ def main():
             input("prima enter para continuar")
 
         elif saida == 7:
+            tipoGrafo = input("Grafo Normal: 1 ou Grafo de Braga Realista: 2\nOpção:")            
+
             inicio = input("Nodo inicial->")
             fim = input("Nodo final->")
-            print(g.procura_aStar(inicio.strip(), fim.strip()))
+            if int(tipoGrafo) == 1:
+                print(g.procura_aStar(inicio.strip(), fim.strip()))
+            elif int(tipoGrafo) == 2:
+                start = time.time()
+                print(gOSNX.procura_aStar(inicio.strip(), fim.strip()))
+                end = time.time()
+                print("Tempo para encontrar melhor caminho A*:", end - start, "segundos ")
+
             input("prima enter para continuar")
 
         elif saida == 8:
@@ -153,9 +197,18 @@ def main():
             input("prima enter para continuar")
 
         elif saida == 9:
+            
+            tipoGrafo = input("Grafo Normal: 1 ou Grafo de Braga Realista: 2\nOpção:")            
+
             inicio = input("Nodo inicial->")
             fim = input("Nodo final->")
-            print(g.procura_Dijkstra(inicio, fim))
+            if int(tipoGrafo) == 1:
+                print(g.procura_Dijkstra(inicio.strip(), fim.strip()))
+            elif int(tipoGrafo) == 2:
+                start = time.time()
+                print(gOSNX.procura_Dijkstra(inicio.strip(), fim.strip()))
+                end = time.time()
+                print("Tempo para encontrar melhor caminho Dijkstra:", end - start, "segundos ")
             input("prima enter para continuar")
 
         elif saida == 10:
