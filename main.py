@@ -38,7 +38,7 @@ def main():
                 continue
             dist_km = data["length"] / 1000.0
 
-            vel = 50
+            vel = 40
 
             lat1 = G.nodes[u].get("y")
             lon1 = G.nodes[u].get("x")
@@ -57,7 +57,7 @@ def main():
     G = load_or_download_graph()
     osmnx_to_graph(G, gOSNX)
 
-    print(gOSNX.m_graph)    
+    # print(gOSNX.m_graph)    
    
 
    
@@ -138,7 +138,7 @@ def main():
         print("5-BFS")
         print("6-DFS")
         print("7-A*")
-        print("8-Gulosa")
+        print("8-Greedy")
         print("9-Dijkstra")
         print("10-Passar tempo no estado")
         print("0-Saír")
@@ -191,9 +191,18 @@ def main():
             input("prima enter para continuar")
 
         elif saida == 8:
+            tipoGrafo = input("Grafo Normal: 1 ou Grafo de Braga Realista: 2\nOpção:")            
+
             inicio = input("Nodo inicial->")
             fim = input("Nodo final->")
-            print(g.greedy(inicio, fim))
+            if int(tipoGrafo) == 1:
+                print(g.greedy(inicio.strip(), fim.strip()))
+            elif int(tipoGrafo) == 2:
+                start = time.time()
+                print(gOSNX.greedy(inicio.strip(), fim.strip()))
+                end = time.time()
+                print("Tempo para encontrar melhor caminho Greedy:", end - start, "segundos ")
+
             input("prima enter para continuar")
 
         elif saida == 9:

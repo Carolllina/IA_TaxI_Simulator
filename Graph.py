@@ -76,18 +76,32 @@ class Graph:
     def getNodes(self):
         return self.m_nodes
 
-    def get_arc_cost(self, node1, node2):
+    def get_arc_dist(self, node1, node2):
         custoT = math.inf
         for edge in self.m_graph[node1]:
             if edge.adjacente == node2:
                 custoT = edge.distancia
         return custoT
+    
+    def get_arc_time(self, node1, node2):
+        custoT = math.inf
+        for edge in self.m_graph[node1]:
+            if edge.adjacente == node2:
+                custoT = (edge.distancia/edge.velocidade) * 3600
+        return custoT
 
-    def calcula_custo(self, caminho):
+    def calcula_distancia_from_path(self, caminho):
         custo = 0
         for i in range(len(caminho) - 1):
-            custo += self.get_arc_cost(caminho[i], caminho[i+1])
+            custo += self.get_arc_dist(caminho[i], caminho[i+1])
         return custo
+    
+    def calcula_tempo_from_path(self, caminho):
+        custo = 0
+        for i in range(len(caminho) - 1):
+            custo += self.get_arc_time(caminho[i], caminho[i+1])
+        return custo
+
 
     def getNeighbours(self, nodo):
         lista = []
@@ -113,13 +127,17 @@ class Graph:
         plt.show()
 
 
-    def distancia(self, lat1, lon1, lat2, lon2, velocidade_media=11.11):
+    def heuristica(self, lat1, lon1, lat2, lon2, velocidade_media=11):
         # dx e dy em metros (1 grau ≈ 111.000 m)
-        dx = (lon2 - lon1) * 111000
-        dy = (lat2 - lat1) * 111000
-        distancia_plana = math.sqrt(dx**2 + dy**2)  # distância em metros
-        tempo_estimado = distancia_plana / velocidade_media  # tempo em segundos
-        return tempo_estimado
+        C = 111000.0
+        dx = (lon2 - lon1) * C
+        dy = (lat2 - lat1) * C
+
+        distancia_plana = math.sqrt(dx*dx + dy*dy)
+
+        return distancia_plana / velocidade_media       
+    
+
 
     def getH(self, nodo, destino):
         key = (nodo,destino)
@@ -127,7 +145,7 @@ class Graph:
             return self.hCache[key] 
         no = self.get_node_by_name(nodo)
         ne = self.get_node_by_name(destino)
-        heuristica = self.distancia(no.latitude, no.longitude, ne.latitude, ne.longitude)
+        heuristica = self.heuristica(no.latitude, no.longitude, ne.latitude, ne.longitude)
         self.hCache[key] = heuristica
         # print("////////////////////////////")
         # print(nodo, no.latitude, no.longitude)
@@ -158,7 +176,6 @@ class Graph:
             if n not in openSet:
                 continue
 
-            # Contar expansão real
             expandedCount += 1
 
             if n == end:
@@ -168,7 +185,7 @@ class Graph:
                     n = parents[n]
                 path.reverse()
                 print("A* - nós expandidos:", expandedCount)
-                return (path, self.calcula_custo(path), g[end])
+                return (path, self.calcula_distancia_from_path(path), g[end])
 
             openSet.remove(n)
             closedSet.add(n)
@@ -217,7 +234,6 @@ class Graph:
             if custo_atual > dist[nodo_atual]:
                 continue
 
-            # Contar expansão real
             expandedCount += 1
 
             for edge in self.m_graph[nodo_atual]:
@@ -239,7 +255,7 @@ class Graph:
             path.reverse()
 
         print("Dijkstra - nós expandidos:", expandedCount)
-        return (path, self.calcula_custo(path), dist[end] if path else None)
+        return (path, self.calcula_distancia_from_path(path), dist[end] if path else None)
 
        
 
@@ -268,7 +284,7 @@ class Graph:
 
             # encontraf nodo com a menor heuristica
             for v in open_list:
-                if n == None or self.m_h[v] < self.m_h[n]:
+                if n == None or self.getH(v,end) < self.getH(n,end):
                     n = v
 
             if n == None:
@@ -289,7 +305,7 @@ class Graph:
 
                 reconst_path.reverse()
 
-                return (reconst_path, self.calcula_custo(reconst_path))
+                return (reconst_path, self.calcula_distancia_from_path(reconst_path),self.calcula_tempo_from_path(reconst_path))
             # para todos os vizinhos  do nodo corrente
 
             for (m, weight) in self.getNeighbours(n):
@@ -346,7 +362,7 @@ class Graph:
     #             end = parent[end]
     #         path.reverse()
     #         # funçao calcula custo caminho
-    #         custo = self.calcula_custo(path)
+    #         custo = self.calcula_distancia_from_path(path)
     #     return (path, custo)
 
 
@@ -356,7 +372,7 @@ class Graph:
 
     #     if start == end:
     #         # calcular o custo do caminho funçao calcula custo.
-    #         custoT = self.calcula_custo(path)
+    #         custoT = self.calcula_distancia_from_path(path)
     #         return (path, custoT)
     #     for (adjacente, peso) in self.m_graph[start]:
     #         if adjacente not in visited:
