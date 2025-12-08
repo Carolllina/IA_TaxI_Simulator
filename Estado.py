@@ -6,12 +6,14 @@ from Abastecimento import Abastecimento
 from Carro import Carro
 import random
 import time
+from edge import Edge
 
 class Estado:
 
     #Construtor parametrizado de um Estado, ele recebe o grafo e a lista dos carros
-    def __init__(self, g : Graph, carros : list[Carro], pedidos : list[Pedido], nomes : list[str], postos : list[str]):
+    def __init__(self, g : Graph, gOriginal: Graph, carros : list[Carro], pedidos : list[Pedido], nomes : list[str], postos : list[str]):
         self.grafo = g
+        self.gOriginal = gOriginal
         self.carrosLivres = [c for c in carros if c.percurso == [] and c.distanciaAteProximoNodo == 0]
         self.carrosOcupados = [c for c in carros if c.percurso != [] or c.distanciaAteProximoNodo != 0]
         self.timer = 0
@@ -94,6 +96,17 @@ class Estado:
         if (self.timer <= 0):
             pedido = Pedido().pedidoRandom(self.nomesNodos, tempo)
             self.acrescentaPedido(pedido)
+            possivelCongestionamento = random.randint(1,25)
+            # Remover congestionamento 16%
+            if len(Edge.modifiedEdges) != 0:
+                if possivelCongestionamento > 20 and possivelCongestionamento < 25:  
+                    edge, origem, indexEdge = Edge.modifiedEdges.pop(random.randint(0, len(Edge.modifiedEdges)-1))
+                    self.grafo.m_graph[origem][indexEdge].cancelarCongestionamento(origem,indexEdge,self.gOriginal)
+            # Gerar congestionamento 4%
+            if possivelCongestionamento == 25:
+                (edge,nome,edgeIndex) = self.grafo.getRandomEdge(possivelCongestionamento)
+                # reduzir velocidade
+                edge.congestionarEdge(nome,edgeIndex)
             self.timer = random.randint(45,120) # cria 1 pedido a cada 45segundos~2minutos
         
         print("pedidos Normais: "+str(len(self.pedidosNormais)))
@@ -109,6 +122,8 @@ class Estado:
                     #break
             else: 
                 break
+            
+            
 
     #Atualiza o estado completo, tanto o timer entre pedidos, como as listas de pedidos e os carros
     def atualizaEstado(self):

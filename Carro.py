@@ -90,7 +90,7 @@ class Carro:
             print("\nnodo1= "+self.nodoAtual+" e nodo2= "+self.percurso[0])
             print("percurso: " + str(self.percurso))
             print("carro:\n"+str(self)+"\n")
-        self.distanciaAteProximoNodo = aresta[1]
+        self.distanciaAteProximoNodo = aresta.distancia
 
     #Verifica se o carro consegue satisfazer o pedido dado, devolve um booleano com a resposta
     #Não considera gasolina/bateria
@@ -143,9 +143,7 @@ class Carro:
                 print("Erro na leitura da aresta")
                 return
 
-            (_, distancia, velocidade) = aresta
-            #Reduzir 'autonomia' (a distância que é possivel percorrer) e a distância até ao próximo nó
-            movimento : float = round(seg * velocidade/3600, 4) # km/s Arredondado a 4 casas para não ficarem aqueles valores todos estranhos
+            movimento : float = round(seg * aresta.velocidade/3600, 4) # km/s Arredondado a 4 casas para não ficarem aqueles valores todos estranhos
             self.distanciaRestante -= movimento 
             excesso : float = movimento - self.distanciaAteProximoNodo
             self.distanciaAteProximoNodo -= movimento
@@ -177,11 +175,13 @@ class Carro:
                     print("nao fazes nada! na proxima run da função vais começar a descontar o reabastecer")                   
                 #Caso ainda falte percorrer percurso, atualiza a distancia até ao próximo nó para ser igual ao custo (distância) da aresta que vamos agora percorrer
                 else:
-                    #Inserir aqui o possível recalculo do A*  
-
-
-
                     aresta = g.get_edge(self.nodoAtual,self.percurso[0])
+                    if aresta.contingencia:
+                        (novoCaminho,_,_) = g.procura_aStar(self.nodoAtual,self.percurso[-1])
+                        # print(novoCaminho)
+                        if(len(novoCaminho) > 1):
+                            self.percurso = novoCaminho[1:]
+
                     #Caso em que não encontrou caminho entre o nodo atual e o percurso[0] (Erro)
                     if (aresta == None):
                         print("Percurso = "+str(self.percurso))
@@ -191,7 +191,7 @@ class Carro:
                         print("pedido = "+str(self.ultimoPedido))
                         
                     
-                    self.distanciaAteProximoNodo = aresta[1] # a distancia é o 2º elemento da aresta
+                    self.distanciaAteProximoNodo = aresta.distancia # a distancia é o 2º elemento da aresta
 
 
 
@@ -204,5 +204,5 @@ class Carro:
         self.ultimoPedido = None #Criei este campo para debug, não sei se vale a pena manter
         self.distanciaPercorridaTotal = 0 
         self.nPedidosCompletos = 0 #este e o campo de cima para calcular a média da distância percorrida por pedido
-        self.tempoEmServico = 0
+        self.tempoEmMovimento = 0
         self.reabastecer = 0
