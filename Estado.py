@@ -211,6 +211,7 @@ class Estado:
         # O carro nao tem gasolina suficiente para a viagem  então vai ser escolhido outro e mandado esse atestar
         if(not self.abastecimento.carro_gasolina_suficiente_viagem_posto(self.grafo, carro, distanciaCarroCliente[indiceCarro], distancia, pedido.destino)):
             print("O carro selecionado não tem gasolina suficiente. \n")
+            carroSuplente = None
             for custo in custos_ordenados[1:]:
                 indiceCarroSuplente = custos.index(custo)#encontrar o índice na lista não ordenada
                 # Se este carro já tem gasolina suficiente, escolhe-o
@@ -225,10 +226,13 @@ class Estado:
             self.carrosLivres.remove(carro)
 
             #mandar a 2º escolha fazer o caminho
-            carroSuplente.ultimoPedido = pedido
-            carroSuplente.recebePercurso(melhorCaminho[indiceCarroSuplente], self.grafo)
-            carroSuplente.insereCarroPorID(self.carrosOcupados)
-            self.carrosLivres.remove(carroSuplente)
+            if carroSuplente != None:
+                carroSuplente.ultimoPedido = pedido
+                carroSuplente.recebePercurso(melhorCaminho[indiceCarroSuplente], self.grafo)
+                carroSuplente.insereCarroPorID(self.carrosOcupados)
+                self.carrosLivres.remove(carroSuplente)
+            else: #Não há carro suplente possível
+                return False
             
         #O carro tem gasolina suficiente para a viagem e até ao posto e + um pouco mas no fim vai atestar
         elif(self.abastecimento.carro_gasolina_insuficiente_continuar_apos_viagem(self.grafo, carro, distanciaCarroCliente[indiceCarro], distancia, pedido.destino)):

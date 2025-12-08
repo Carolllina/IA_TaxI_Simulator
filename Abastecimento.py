@@ -76,7 +76,8 @@ class Abastecimento:
         # Não consegue nem chegar ao posto? (improvável)
         if d_posto > carro.distanciaRestante:
             print(f"Carro {carro.id} não consegue chegar ao posto {posto}")
-            return float("inf")
+            carro.distanciaRestante = 30 #O condutor utilizou um garrafão que tinha na bagageira para emergencias ... é necessário algo para lidar com esta excepção
+            #return float("inf")
 
         # 1. Vai até o posto
         print ("caminho até ao posto encontrado = "+str(caminho))
