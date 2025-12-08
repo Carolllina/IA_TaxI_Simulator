@@ -132,7 +132,7 @@ class Carro:
                 self.distanciaRestante = self.distanciaMaxima #Depósito cheio
 
                 self.insereCarroPorID(livres)
-                ocupados.pop(ocupados.index(self))
+                ocupados.remove(self)
         
         #Atualizar um carro que se está a movimentar
         else:
@@ -171,7 +171,7 @@ class Carro:
                 if self.percurso == [] and self.reabastecer == 0:
                         #Remove o carro da lista de carros ocupados e coloca-o na lista de carros livres
                         self.insereCarroPorID(livres)
-                        ocupados.pop(ocupados.index(self))
+                        ocupados.remove(self)
                         #time.sleep(1)     
                 elif self.percurso == []:
                     print("nao fazes nada! na proxima run da função vais começar a descontar o reabastecer")                   
@@ -191,7 +191,7 @@ class Carro:
                         print("pedido = "+str(self.ultimoPedido))
                         
                     
-                    self.distanciaAteProximoNodo = aresta[1] # a distancia é o 2º elemento da aresta, vem em metros, guardamos em km
+                    self.distanciaAteProximoNodo = aresta[1] # a distancia é o 2º elemento da aresta
 
 
 

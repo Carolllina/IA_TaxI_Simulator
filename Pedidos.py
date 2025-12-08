@@ -1,4 +1,5 @@
 import random
+import time
 from Graph import Graph
 
 class Pedido:
@@ -32,23 +33,20 @@ class Pedido:
                "\nPrioridade: "+self.prioridade+
                "\nCarro: "+self.carro)
     
-    def pedidoRandom(self, locais : list[str]):
-        self.origem=random.choice(locais)
-        locais.remove(self.origem)
-        self.destino=random.choice(locais)
-        self.numPassageiros=random.randint(1,4)
-        minutos=random.randint(0,59)
-        horas=random.randint(0,23)
-        self.horario=str(horas)+":" + str(minutos)+"h"
+    def pedidoRandom(self, locais : list[str], segundos : int):
+        self.origem, self.destino = random.sample(locais, 2)
+        passageiros = [1,2,3,4,5,6,7]
+        chance = [8,9,7,5,2,1,1] #chance de <= 4 = 84%
+        self.numPassageiros=random.choices(passageiros, chance)[0]
+        #minutos=random.randint(0,59)
+        #horas=random.randint(0,23)
+        self.horario=time.ctime(segundos)
         self.esperaMax=random.randint(180,900)#entre 3 a 15 minutos parece nice
         self.esperaAtual=0
-        self.prioridade=random.choice(["normal", "urgente", "premium"])
-        self.carro=random.choice(["Combustão", "Elétrico"])
+        self.prioridade=random.choices(["normal", "urgente", "premium"], [0.6,0.1,0.3])[0]#60%normal, 30%premium e 10%urgente
+        self.carro=random.choices(["Combustão", "Elétrico"], [0.7, 0.3])[0]#70%combustão (indiferente) e 30%elétrico
 
         return self
     
     def incrementaEspera(self, segundos : int):
         self.esperaAtual += segundos
-
-    def setHorario(self, horas : int, minutos : int):
-        self.horario=str(horas)+":" + str(minutos)+"h"
