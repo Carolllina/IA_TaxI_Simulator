@@ -130,6 +130,7 @@ class Graph:
     def heuristica(self, lat1, lon1, lat2, lon2, velocidade_media=11):
         # dx e dy em metros (1 grau ≈ 111.000 m)
         C = 111000.0
+        
         dx = (lon2 - lon1) * C
         dy = (lat2 - lat1) * C
 
@@ -228,8 +229,8 @@ class Graph:
 
         while pq:
             custo_atual, nodo_atual = heapq.heappop(pq)
-            if nodo_atual == end:
-                break
+            # if nodo_atual == end:
+            #     break
 
             if custo_atual > dist[nodo_atual]:
                 continue
