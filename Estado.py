@@ -109,9 +109,14 @@ class Estado:
                 edge.congestionarEdge(nome,edgeIndex)
             self.timer = random.randint(45,120) # cria 1 pedido a cada 45segundos~2minutos
         
-        print("pedidos Normais: "+str(len(self.pedidosNormais)))
-        print("pedidos Urgentes: "+str(len(self.pedidosUrgentes)))
-        print("pedidos Premium: "+str(len(self.pedidosPremium))+"\n")
+        
+        if len(self.pedidosNormais) > 0:
+            print("pedidos Normais: " + str(len(self.pedidosNormais)))
+        if len(self.pedidosUrgentes) > 0:
+            print("pedidos Urgentes: " + str(len(self.pedidosUrgentes)))
+        if len(self.pedidosPremium) > 0:
+            print("pedidos Premium: " + str(len(self.pedidosPremium)) + "\n")
+
 
         #tenta satisfazer os pedidos por ordem (1º urgentes, depois premium e por fim normais)
         for pedido in self.pedidosUrgentes + self.pedidosPremium + self.pedidosNormais:

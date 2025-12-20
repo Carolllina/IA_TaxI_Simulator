@@ -12,83 +12,58 @@ import math
 import os
 import osmnx as ox
 
+def load_or_download_graph(place_name="Braga, Portugal", file_path="braga.graphml"):
+    if os.path.exists(file_path):
+        G = ox.load_graphml(file_path)
+    else:
+        G = ox.graph_from_place(place_name, network_type="drive")
+        ox.save_graphml(G, file_path)
+    return G
 
 
-
-def main():
-    g = Graph()
-    gOriginal = Graph()
-    gOSNX = Graph()
-    
-    loadOsnx = input("Pertende dar load do grafo realista(isto pode demorar algum tempo) y(Yes)/n(No): ")
-    
-    def load_or_download_graph(place_name="Braga, Portugal", file_path="braga.graphml"):
-        if os.path.exists(file_path):
-            G = ox.load_graphml(file_path)
+def osmnx_to_graph(G, gTarget):
+    num_velocidades = 0
+    somatorio_velocidades = 0
+    for u, v, data in G.edges(data=True):
+        if "length" not in data:
+            continue
+        dist_km = data["length"] / 1000.0
+        road = data["highway"]
+        if road == "residential":
+            vel = 45
+        elif road == "primary":   
+            vel = 60
+        elif road == "motorway":
+            vel = 80
+        elif road == "motorway_link":
+            vel = 45                
         else:
-            G = ox.graph_from_place(place_name, network_type="drive")
-            ox.save_graphml(G, file_path)
-        return G
-    def osmnx_to_graph(G, gTarget):
-        num_velocidades = 0
-        somatorio_velocidades = 0
-        for u, v, data in G.edges(data=True):
-            if "length" not in data:
-                continue
-            dist_km = data["length"] / 1000.0
-            road = data["highway"]
-            if road == "residential":
-                vel = 45
-            elif road == "primary":   
-                vel = 60
-            elif road == "motorway":
-                vel = 80
-            elif road == "motorway_link":
-                vel = 45                
-            else:
-                vel = 50
+            vel = 50
+         
+        lat1 = G.nodes[u].get("y")
+        lon1 = G.nodes[u].get("x")
+        lat2 = G.nodes[v].get("y")
+        lon2 = G.nodes[v].get("x")
+        # add edge
+        gTarget.add_edge(
+            str(u), str(v),
+            dist_km,
+            vel,
+            lat1, lon1,
+            lat2, lon2
+        )
+        somatorio_velocidades += vel
+        num_velocidades += 1
+    
+    return somatorio_velocidades/num_velocidades
 
-             
-            lat1 = G.nodes[u].get("y")
-            lon1 = G.nodes[u].get("x")
-            lat2 = G.nodes[v].get("y")
-            lon2 = G.nodes[v].get("x")
-            # add edge
-            gTarget.add_edge(
-                str(u), str(v),
-                dist_km,
-                vel,
-                lat1, lon1,
-                lat2, lon2
-            )
-            somatorio_velocidades += vel
-            num_velocidades += 1
-        
-        return somatorio_velocidades/num_velocidades
-            
-            
-            
-            
-    if loadOsnx == "y":
-        G = load_or_download_graph()
-        velocidadeMedia = osmnx_to_graph(G, gOSNX)
-        # print(gOSNX.m_graph)    
-        # print(velocidadeMedia)
-        gOSNX.velocidadeMedia = math.floor(velocidadeMedia/3.6)
 
-   
-
-   
-    with open("braga.json", "r", encoding="utf-8") as f:
-        grafo_json = json.load(f)
+def carregarGrafosSimulacao(g: Graph,gOriginal: Graph, grafo_json):
 
     id_para_nome = {n["id"]: n["nome"] for n in grafo_json["nodes"]}
     id_para_coord = {n["id"]: (n["lat"], n["lon"]) for n in grafo_json["nodes"]}
-
-    nomes = [n["nome"] for n in grafo_json["nodes"]]
-    postos = [n["nome"] for n in grafo_json["nodes"] if n["tipo"] == "posto_gasolina"]
-
-
+    num_velocidades = 0
+    somatorio_velocidades = 0    
     for edge_json in grafo_json["edges"]:
         origem_nome = id_para_nome[edge_json["origem"]]
         destino_nome = id_para_nome[edge_json["destino"]]
@@ -120,17 +95,40 @@ def main():
             lat_destino,
             lon_destino
         )
+        num_velocidades += 1
+        somatorio_velocidades += velocidade
+    velocidadeMedia = math.floor(somatorio_velocidades/num_velocidades)
+    g.velocidadeMedia = velocidadeMedia
+    gOriginal.velocidadeMedia = velocidadeMedia
+    
+
+def main():
+    g = Graph()
+    gOriginal = Graph()
+    gOSNX = Graph()
+    
+    loadOsnx = input("Pertende dar load do grafo realista(isto pode demorar algum tempo) y(Yes)/n(No): ")
+    if loadOsnx == "y":
+        G = load_or_download_graph()
+        velocidadeMedia = osmnx_to_graph(G, gOSNX)
+        # print(gOSNX.m_graph)    
+        # print(velocidadeMedia)
+        gOSNX.velocidadeMedia = math.floor(velocidadeMedia/3.6)
+
+    with open("braga.json", "r", encoding="utf-8") as f:
+        grafo_json = json.load(f)
+    nomes = [n["nome"] for n in grafo_json["nodes"]]
+    postos = [n["nome"] for n in grafo_json["nodes"] if n["tipo"] == "posto_gasolina"]
+
+    carregarGrafosSimulacao(g,gOriginal,grafo_json)
 
     carros:list[dict] = []
     with open("carros.json", "r", encoding="utf-8") as f:
         carros_json = json.load(f)
-
-    
-
+        
     carros: list[Carro] = []
     with open("carros.json", "r", encoding="utf-8") as f:
         carros_json = json.load(f)
-
     for carro_dict in carros_json["carros"]:
         carros.append(Carro.from_dict(carro_dict))
 
@@ -209,10 +207,10 @@ def main():
             inicio = input("Nodo inicial->")
             fim = input("Nodo final->")
             if int(tipoGrafo) == 1:
-                print(g.procura_aStar(inicio.strip(), fim.strip()))
+                print(g.procura_aStar(inicio.strip(), fim.strip(),True))
             elif int(tipoGrafo) == 2:
                 start = time.time()
-                print(gOSNX.procura_aStar(inicio.strip(), fim.strip()))
+                print(gOSNX.procura_aStar(inicio.strip(), fim.strip(),True))
                 end = time.time()
                 print("Tempo para encontrar melhor caminho A*:", end - start, "segundos ")
 
@@ -224,10 +222,10 @@ def main():
             inicio = input("Nodo inicial->")
             fim = input("Nodo final->")
             if int(tipoGrafo) == 1:
-                print(g.greedy(inicio.strip(), fim.strip()))
+                print(g.greedy(inicio.strip(), fim.strip(),True))
             elif int(tipoGrafo) == 2:
                 start = time.time()
-                print(gOSNX.greedy(inicio.strip(), fim.strip()))
+                print(gOSNX.greedy(inicio.strip(), fim.strip(),True))
                 end = time.time()
                 print("Tempo para encontrar melhor caminho Greedy:", end - start, "segundos ")
 
@@ -240,10 +238,10 @@ def main():
             inicio = input("Nodo inicial->")
             fim = input("Nodo final->")
             if int(tipoGrafo) == 1:
-                print(g.procura_Dijkstra(inicio.strip(), fim.strip()))
+                print(g.procura_Dijkstra(inicio.strip(), fim.strip(),True))
             elif int(tipoGrafo) == 2:
                 start = time.time()
-                print(gOSNX.procura_Dijkstra(inicio.strip(), fim.strip()))
+                print(gOSNX.procura_Dijkstra(inicio.strip(), fim.strip(),True))
                 end = time.time()
                 print("Tempo para encontrar melhor caminho Dijkstra:", end - start, "segundos ")
             input("prima enter para continuar")

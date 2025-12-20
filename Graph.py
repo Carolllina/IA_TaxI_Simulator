@@ -165,7 +165,7 @@ class Graph:
 
     
 
-    def procura_aStar(self, start, end):
+    def procura_aStar(self, start, end, benchmark=False):
         openSet = set([start])
         closedSet = set()
 
@@ -176,7 +176,6 @@ class Graph:
         parents = {start: None}
 
         pq = [(f[start], start)]
-
         expandedCount = 0   
 
         while openSet:
@@ -193,14 +192,16 @@ class Graph:
                     path.append(n)
                     n = parents[n]
                 path.reverse()
-                print("A* - nós expandidos:", expandedCount)
+
+                if benchmark:
+                    print("A* - nós expandidos:", expandedCount)
+
                 return (path, self.calcula_distancia_from_path(path), g[end])
 
             openSet.remove(n)
             closedSet.add(n)
 
             for (m, weight) in self.getNeighbours(n):
-
                 if m in closedSet:
                     continue
 
@@ -220,19 +221,21 @@ class Graph:
                     f[m] = tentative_g + h[m]
                     heapq.heappush(pq, (f[m], m))
 
-        print("A* - nós expandidos:", expandedCount)
+        if benchmark:
+            print("A* - nós expandidos:", expandedCount)
+
         return None
+
 
 
     
 
-    def procura_Dijkstra(self, start, end):
+    def procura_Dijkstra(self, start, end, benchmark=False):
         dist = {node: float('inf') for node in self.m_graph.keys()}
         parent = {node: None for node in self.m_graph.keys()}
         dist[start] = 0
 
         pq = [(0, start)]
-
         expandedCount = 0  
 
         while pq:
@@ -252,7 +255,6 @@ class Graph:
                     parent[edge.adjacente] = nodo_atual
                     heapq.heappush(pq, (novo_custo, edge.adjacente))
 
-        # Reconstruir caminho
         path = []
         if dist[end] < float('inf'):
             nodo = end
@@ -261,13 +263,14 @@ class Graph:
                 nodo = parent[nodo]
             path.reverse()
 
-        print("Dijkstra - nós expandidos:", expandedCount)
+        if benchmark:
+            print("Dijkstra - nós expandidos:", expandedCount)
+
         return (path, self.calcula_distancia_from_path(path), dist[end] if path else None)
 
 
     
-    #   Greedy
-    def greedy(self, start, end):
+    def greedy(self, start, end, benchmark=False):
         # open_list é uma lista de nodos visitados, mas com vizinhos
         # que ainda não foram todos visitados, começa com o  start
         # closed_list é uma lista de nodos visitados
@@ -276,52 +279,44 @@ class Graph:
         closed_list = set([])
         expandedCount = 0
 
-        # parents é um dicionário que mantém o antecessor de um nodo
-        # começa com start
-        parents = {}
-        parents[start] = start
+        parents = {start: start}
 
-        while len(open_list) > 0:
+        while open_list:
             n = None
-            # encontrar nodo com a menor heuristica
             for v in open_list:
-                if n == None or self.getH(v,end) < self.getH(n,end):
+                if n is None or self.getH(v, end) < self.getH(n, end):
                     n = v
 
-            if n == None:
+            if n is None:
                 print('Path does not exist!')
                 return None
 
             expandedCount += 1
-            # se o nodo corrente é o destino
-            # reconstruir o caminho a partir desse nodo até ao start
-            # seguindo o antecessor
+
             if n == end:
                 reconst_path = []
-
                 while parents[n] != n:
                     reconst_path.append(n)
                     n = parents[n]
-
                 reconst_path.append(start)
-
                 reconst_path.reverse()
-                print("Greedy - nós expandidos:", expandedCount)
-                return (reconst_path, self.calcula_distancia_from_path(reconst_path),self.calcula_tempo_from_path(reconst_path))
-            # para todos os vizinhos  do nodo corrente
+
+                if benchmark:
+                    print("Greedy - nós expandidos:", expandedCount)
+
+                return (reconst_path,self.calcula_distancia_from_path(reconst_path),self.calcula_tempo_from_path(reconst_path))
 
             for (m, weight) in self.getNeighbours(n):
-                # Se o nodo corrente nao esta na open nem na closed list
-                # adiciona-lo à open_list e marcar o antecessor
                 if m not in open_list and m not in closed_list:
                     open_list.add(m)
                     parents[m] = n
-
             # remover n da open_list e adiciona-lo à closed_list
             # porque todos os seus vizinhos foram inspecionados
             open_list.remove(n)
             closed_list.add(n)
-        print("Greedy - nós expandidos:", expandedCount)
+
+        if benchmark:
+            print("Greedy - nós expandidos:", expandedCount)
         print('Path does not exist!')
         return None
 
