@@ -30,6 +30,8 @@ def main():
             ox.save_graphml(G, file_path)
         return G
     def osmnx_to_graph(G, gTarget):
+        num_velocidades = 0
+        somatorio_velocidades = 0
         for u, v, data in G.edges(data=True):
             if "length" not in data:
                 continue
@@ -59,12 +61,20 @@ def main():
                 lat1, lon1,
                 lat2, lon2
             )
+            somatorio_velocidades += vel
+            num_velocidades += 1
+        
+        return somatorio_velocidades/num_velocidades
+            
+            
             
             
     if loadOsnx == "y":
         G = load_or_download_graph()
-        osmnx_to_graph(G, gOSNX)
+        velocidadeMedia = osmnx_to_graph(G, gOSNX)
         # print(gOSNX.m_graph)    
+        # print(velocidadeMedia)
+        gOSNX.velocidadeMedia = math.floor(velocidadeMedia/3.6)
 
    
 

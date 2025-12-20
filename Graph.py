@@ -19,6 +19,7 @@ class Graph:
         self.m_graph = {}  
         self.m_h = {}
         self.hCache = {}      
+        self.velocidadeMedia = 0
 
     def __str__(self):
         out = ""
@@ -127,17 +128,24 @@ class Graph:
         plt.show()
 
 
-    def heuristica(self, lat1, lon1, lat2, lon2, velocidade_media=11):
-        # dx e dy em metros (1 grau ≈ 111.000 m)
-        C = 111000.0
-        
-        dx = (lon2 - lon1) * C
-        dy = (lat2 - lat1) * C
 
-        distancia_plana = math.sqrt(dx*dx + dy*dy)
+    def distanciaEquiretangular (self, lat1, lon1, lat2,lon2):
+        R = 6371000  # raio médio da Terra em metros
 
-        return distancia_plana / velocidade_media       
-    
+        lat1 = math.radians(lat1)
+        lat2 = math.radians(lat2)
+        lon1 = math.radians(lon1)
+        lon2 = math.radians(lon2)
+
+        x = (lon2 - lon1) * math.cos((lat1 + lat2) / 2)
+        y = (lat2 - lat1)
+
+        return R * math.sqrt(x*x + y*y)
+                
+
+    def heuristica(self, lat1, lon1, lat2, lon2):
+        distancia = self.distanciaEquiretangular(lat1,lon1,lat2,lon2)
+        return distancia / self.velocidadeMedia 
 
 
     def getH(self, nodo, destino):
@@ -229,8 +237,6 @@ class Graph:
 
         while pq:
             custo_atual, nodo_atual = heapq.heappop(pq)
-            # if nodo_atual == end:
-            #     break
 
             if custo_atual > dist[nodo_atual]:
                 continue
@@ -258,12 +264,6 @@ class Graph:
         print("Dijkstra - nós expandidos:", expandedCount)
         return (path, self.calcula_distancia_from_path(path), dist[end] if path else None)
 
-       
-
-
-
-
-
 
     
     #   Greedy
@@ -274,6 +274,7 @@ class Graph:
         # e todos os seus vizinhos também já o foram
         open_list = set([start])
         closed_list = set([])
+        expandedCount = 0
 
         # parents é um dicionário que mantém o antecessor de um nodo
         # começa com start
@@ -282,8 +283,7 @@ class Graph:
 
         while len(open_list) > 0:
             n = None
-
-            # encontraf nodo com a menor heuristica
+            # encontrar nodo com a menor heuristica
             for v in open_list:
                 if n == None or self.getH(v,end) < self.getH(n,end):
                     n = v
@@ -292,6 +292,7 @@ class Graph:
                 print('Path does not exist!')
                 return None
 
+            expandedCount += 1
             # se o nodo corrente é o destino
             # reconstruir o caminho a partir desse nodo até ao start
             # seguindo o antecessor
@@ -305,7 +306,7 @@ class Graph:
                 reconst_path.append(start)
 
                 reconst_path.reverse()
-
+                print("Greedy - nós expandidos:", expandedCount)
                 return (reconst_path, self.calcula_distancia_from_path(reconst_path),self.calcula_tempo_from_path(reconst_path))
             # para todos os vizinhos  do nodo corrente
 
@@ -320,7 +321,7 @@ class Graph:
             # porque todos os seus vizinhos foram inspecionados
             open_list.remove(n)
             closed_list.add(n)
-
+        print("Greedy - nós expandidos:", expandedCount)
         print('Path does not exist!')
         return None
 
