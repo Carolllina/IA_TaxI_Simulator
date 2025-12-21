@@ -1,152 +1,123 @@
-# Classe grafo para representaçao de grafos,
 import math
 from queue import Queue
 import heapq
 
-
-import networkx as nx  # biblioteca de tratamento de grafos necessária para desnhar graficamente o grafo
+import networkx as nx
 import matplotlib
 matplotlib.use("TkAgg")
 import matplotlib.pyplot as plt
 
-
 from node import Node
-
+from edge import Edge
+from random import randint
 
 
 class Graph:
-    # def __init__(self, num_of_nodes, directed=False):
     def __init__(self, directed=False):
         self.m_nodes = []
         self.m_directed = directed
-        self.m_graph = {}  # dicionario para armazenar os nodos e arestas
-        self.m_h = {}  # dicionario para posterirmente armazenar as heuristicas para cada nodo -< pesquisa informada
+        self.m_graph = {}  
+        self.m_h = {}
+        self.hCache = {}      
+        self.velocidadeMedia = 0
 
-    #############
-    #    escrever o grafo como string
-    #############
     def __str__(self):
         out = ""
         for key in self.m_graph.keys():
-            out = out + "node" + str(key) + ": " + str(self.m_graph[key]) + "\n"
+            out += "node " + str(key) + ": " + str(self.m_graph[key]) + "\n"
         return out
-
-    ################################
-    #   encontrar nodo pelo nome
-    ################################
 
     def get_node_by_name(self, name):
         for node in self.m_nodes:
             if node.m_name == name:
                 return node
-
         return None
-
-    ##############################
-    #   imprimir arestas
-    ##############################
 
     def imprime_aresta(self):
         listaA = ""
-        lista = self.m_graph.keys()
-        for nodo in lista:
-            for (nodo2, custo) in self.m_graph[nodo]:
-                listaA = listaA + nodo + " ->" + nodo2 + " custo:" + str(custo) + "\n"
+        for nodo in self.m_graph.keys():
+            for edge in self.m_graph[nodo]:
+                listaA += f"{nodo} -> {edge.adjacente} dist:{edge.distancia} vel:{edge.velocidade}\n"
         return listaA
+    
+    def getRandomEdge(self,possivelCongestionamento):
+        indice = possivelCongestionamento % len(self.m_nodes)
+        nodo = self.m_nodes[indice]
+        nome = nodo.getName()
+        # lista de arestas
+        arestas = self.m_graph[nome]
+        # escolher aleatória
+        edgeIndex = randint(0, len(arestas) - 1)
+        edge = arestas[edgeIndex]
+        return (edge,nome,edgeIndex)
 
-    ################
-    #   adicionar   aresta no grafo
-    ######################
+    def add_edge(self, node1, node2, weight, velocidade, latitude1, longitude1, latitude2, longitude2):
+        n1 = Node(node1, longitude1, latitude1)
+        n2 = Node(node2, longitude2, latitude2)
 
-    def add_edge(self, node1, node2, weight, velocidade, latitude1 , longitude1,latitude2 , longitude2):
-        n1 = Node(node1,longitude1,latitude1)
-        n2 = Node(node2,longitude2,latitude2)
-        if (n1 not in self.m_nodes):
-            n1_id = len(self.m_nodes)  # numeração sequencial
-            n1.setId(n1_id)
+        if n1 not in self.m_nodes:
+            n1.setId(len(self.m_nodes))
             self.m_nodes.append(n1)
             self.m_graph[node1] = []
         else:
             n1 = self.get_node_by_name(node1)
 
-        if (n2 not in self.m_nodes):
-            n2_id = len(self.m_nodes)  # numeração sequencial
-            n2.setId(n2_id)
+        if n2 not in self.m_nodes:
+            n2.setId(len(self.m_nodes))
             self.m_nodes.append(n2)
             self.m_graph[node2] = []
         else:
             n2 = self.get_node_by_name(node2)
 
-        self.m_graph[node1].append((node2, weight,velocidade))  # poderia ser n1 para trabalhar com nodos no grafo
+        self.m_graph[node1].append(Edge(node2, weight, velocidade))
 
         if not self.m_directed:
-            self.m_graph[node2].append((node1, weight,velocidade))
-
-    #############################
-    # devolver nodos
-    ##########################
+            self.m_graph[node2].append(Edge(node1, weight, velocidade))
 
     def getNodes(self):
         return self.m_nodes
 
-
-    def getGraph(self):
-        return self.m_graph;
-    #######################
-    #    devolver o custo de uma aresta
-    #######################
-
-    def get_arc_cost(self, node1, node2):
+    def get_arc_dist(self, node1, node2):
         custoT = math.inf
-        a = self.m_graph[node1]  # lista de arestas para aquele nodo
-        for (nodo, custo,_) in a:
-            if nodo == node2:
-                custoT = custo
-
+        for edge in self.m_graph[node1]:
+            if edge.adjacente == node2:
+                custoT = edge.distancia
+        return custoT
+    
+    def get_arc_time(self, node1, node2):
+        custoT = math.inf
+        for edge in self.m_graph[node1]:
+            if edge.adjacente == node2:
+                custoT = (edge.distancia/edge.velocidade) * 3600
         return custoT
 
-    ##############################
-    #  dado um caminho calcula o seu custo
-    ###############################
-
-    def calcula_custo(self, caminho):
-        # caminho é uma lista de nodos
-        teste = caminho
+    def calcula_distancia_from_path(self, caminho):
         custo = 0
-        i = 0
-        while i + 1 < len(teste):
-            custo = custo + self.get_arc_cost(teste[i], teste[i + 1])
-            # print(teste[i])
-            i = i + 1
+        for i in range(len(caminho) - 1):
+            custo += self.get_arc_dist(caminho[i], caminho[i+1])
+        return custo
+    
+    def calcula_tempo_from_path(self, caminho):
+        custo = 0
+        for i in range(len(caminho) - 1):
+            custo += self.get_arc_time(caminho[i], caminho[i+1])
         return custo
 
 
-    ##############################
-    # funçãop  getneighbours, devolve vizinhos de um nó
-    ##############################
-
     def getNeighbours(self, nodo):
-        lista = []      #lista vazia que será usada para armazenar os vizinhos encontrados
-        for (adjacente, distancia,velocidade) in self.m_graph[nodo]:
-            lista.append((adjacente, distancia/(velocidade/3.6)))     #adiciona uma linhas contendo o nó adjacente e o peso da aresta na lista
+        lista = []
+        for edge in self.m_graph[nodo]:
+            tempo = (edge.distancia / edge.velocidade) * 3600
+            lista.append((edge.adjacente, tempo))
         return lista
 
-    ###########################
-    # desenha grafo  modo grafico
-    #########################
-
     def desenha(self):
-        ##criar lista de vertices
-        lista_v = self.m_nodes
-        lista_a = []
         g = nx.Graph()
-        for nodo in lista_v:
+        for nodo in self.m_nodes:
             n = nodo.getName()
             g.add_node(n)
-            for (adjacente, peso, _) in self.m_graph[n]:
-                lista = (n, adjacente)
-                # lista_a.append(lista)
-                g.add_edge(n, adjacente, weight=peso)
+            for edge in self.m_graph[n]:
+                g.add_edge(n, edge.adjacente, weight=edge.distancia)
 
         pos = nx.spring_layout(g)
         nx.draw_networkx(g, pos, with_labels=True, font_weight='bold')
@@ -156,193 +127,134 @@ class Graph:
         plt.draw()
         plt.show()
 
-    ####################################33
-    #    add_heuristica   -> define heuristica para cada nodo 1 por defeito....
-    ################################3
 
-    def add_heuristica(self, n, estima):
-        n1 = Node(n)
-        if n1 in self.m_nodes:
-            self.m_h[n] = estima
 
-    ####################################33
-    #    heuristica   -> define heuristica para cada nodo 1 por defeito....
-    ################################3
+    def distanciaEquiretangular (self, lat1, lon1, lat2,lon2):
+        R = 6371000  # raio médio da Terra em metros
 
-    def heuristica(self):
-        nodos = self.m_graph.keys()
-        for n in nodos:
-            self.m_h[n] = 1 #define a heurística para cada nodo como 1, armazenando essa informação em um dicionário chamado self.m_h.
-        return (True)  #True a atribuição de heurística foi concluída com sucesso.
+        lat1 = math.radians(lat1)
+        lat2 = math.radians(lat2)
+        lon1 = math.radians(lon1)
+        lon2 = math.radians(lon2)
 
-    def calcula_est(self, estima):
-        l = list(estima.keys())
-        min_estima = estima[l[0]]
-        node = l[0]
-        for k, v in estima.items():
-            if v < min_estima:
-                min_estima = v
-                node = k
-        return node #retorna o nodo (node) com a menor estimativa heurística.
+        x = (lon2 - lon1) * math.cos((lat1 + lat2) / 2)
+        y = (lat2 - lat1)
 
-    ##########################################
-    #    A*
-    ##########################################
+        return R * math.sqrt(x*x + y*y)
+                
 
-    def procura_aStar(self, start, end):
-        # open_list is a list of nodes which have been visited, but who's neighbors
-        # haven't all been inspected, starts off with the start node
-        # closed_list is a list of nodes which have been visited
-        # and who's neighbors have been inspected
-        open_list = {start}
-        closed_list = set([])
+    def heuristica(self, lat1, lon1, lat2, lon2):
+        distancia = self.distanciaEquiretangular(lat1,lon1,lat2,lon2)
+        return distancia / self.velocidadeMedia 
 
-        # g contains current distances from start_node to all other nodes
-        # the default value (if it's not found in the map) is +infinity
-        g = {}  ## é um dicionário que armazena as distâncias atuais do nodo de início (start) para todos os outros nodos no grafo.
-        g[start] = 0 #Começa com a distância de start para ele mesmo definida como 0.
 
-        # parents contains an adjacency map of all nodes
-        parents = {} #é um dicionário que mantém um mapa de adjacência dos nodos. Ele registra qual nodo é o "pai" de cada nodo na busca.
-        parents[start] = start
-        # n = None
-        while len(open_list) > 0:
-            # find a node with the lowest value of f() - evaluation function
-            n = None
+    def getH(self, nodo, destino):
+        key = (nodo,destino)
+        if key in self.hCache:
+            return self.hCache[key] 
+        no = self.get_node_by_name(nodo)
+        ne = self.get_node_by_name(destino)
+        heuristica = self.heuristica(no.latitude, no.longitude, ne.latitude, ne.longitude)
+        self.hCache[key] = heuristica
+        # print("////////////////////////////")
+        # print(nodo, no.latitude, no.longitude)
+        # print(destino, ne.latitude, ne.longitude)
+        # print("////////////////////////////")
 
-            # find a node with the lowest value of f() - evaluation function
-            for v in open_list:
-                ##if n == None or g[v] + self.getH(v) < g[n] + self.getH(n):  # heuristica ver.....
-                if n == None or g[v] + self.getH(v,end) < g[n] + self.getH(n,end):  # heuristica ver.....
-                    n = v
-            if n == None:
-                print('Path does not exist!')
-                return None
+        return heuristica
 
-            # if the current node is the stop_node
-            # then we begin reconstructin the path from it to the start_node
+    
+
+    def procura_aStar(self, start, end, benchmark=False):
+        openSet = set([start])
+        closedSet = set()
+
+        g = {start: 0}
+        h = {start: self.getH(start, end)}
+        f = {start: h[start]}
+
+        parents = {start: None}
+
+        pq = [(f[start], start)]
+        expandedCount = 0   
+
+        while openSet:
+            _, n = heapq.heappop(pq)
+
+            if n not in openSet:
+                continue
+
+            expandedCount += 1
+
             if n == end:
-                reconst_path = []
-
-                while parents[n] != n:
-                    reconst_path.append(n)
+                path = []
+                while n is not None:
+                    path.append(n)
                     n = parents[n]
+                path.reverse()
 
-                reconst_path.append(start)
+                if benchmark:
+                    print("A* - nós expandidos:", expandedCount)
 
-                reconst_path.reverse()
+                return (path, self.calcula_distancia_from_path(path), g[end])
 
-                return (reconst_path, self.calcula_custo(reconst_path),g[end])
+            openSet.remove(n)
+            closedSet.add(n)
 
-            # for all neighbors of the current node do
-            for (m, weight) in self.getNeighbours(n):  # definir função getneighbours  tem de ter um par nodo peso
-                # if the current node isn't in both open_list and closed_list
-                # add it to open_list and note n as it's parent
-                if m not in open_list and m not in closed_list:
-                    open_list.add(m)
+            for (m, weight) in self.getNeighbours(n):
+                if m in closedSet:
+                    continue
+
+                tentative_g = g[n] + weight
+
+                if m not in openSet:
+                    openSet.add(m)
                     parents[m] = n
-                    g[m] = g[n] + weight
+                    g[m] = tentative_g
+                    h[m] = self.getH(m, end)
+                    f[m] = g[m] + h[m]
+                    heapq.heappush(pq, (f[m], m))
 
-                # otherwise, check if it's quicker to first visit n, then m
-                # and if it is, update parent data and g data
-                # and if the node was in the closed_list, move it to open_list
-                else:
-                    if g[m] > g[n] + weight:
-                        g[m] = g[n] + weight
-                        parents[m] = n
+                elif tentative_g < g[m]:
+                    parents[m] = n
+                    g[m] = tentative_g
+                    f[m] = tentative_g + h[m]
+                    heapq.heappush(pq, (f[m], m))
 
-                        if m in closed_list:
-                            closed_list.remove(m)
-                            open_list.add(m)
+        if benchmark:
+            print("A* - nós expandidos:", expandedCount)
 
-            # remove n from the open_list, and add it to closed_list
-            # because all of his neighbors were inspected
-            open_list.remove(n)
-            closed_list.add(n)
-
-        print('Path does not exist!')
         return None
+
+
+
     
-    def procura_BFS(self, start, end):
-        # definir nodos visitados para evitar ciclos
-        visited = set()
-        fila = Queue()
 
-        # adicionar o nodo inicial à fila e aos visitados
-        fila.put(start)
-        visited.add(start)
-
-        # garantir que o start node nao tem pais...
-        parent = dict()
-        parent[start] = None
-
-        path_found = False
-        while not fila.empty() and path_found == False:
-            nodo_atual = fila.get()
-            if nodo_atual == end:
-                path_found = True
-            else:
-                for (adjacente, peso) in self.m_graph[nodo_atual]:
-                    if adjacente not in visited:
-                        fila.put(adjacente)
-                        parent[adjacente] = nodo_atual
-                        visited.add(adjacente)
-
-        # Reconstruir o caminho
-
-        path = []
-        if path_found:
-            path.append(end)
-            while parent[end] is not None:
-                path.append(parent[end])
-                end = parent[end]
-            path.reverse()
-            # funçao calcula custo caminho
-            custo = self.calcula_custo(path)
-        return (path, custo)
-
-
-    def procura_DFS(self, start, end, path=[], visited=set()):
-        path.append(start)
-        visited.add(start)
-
-        if start == end:
-            # calcular o custo do caminho funçao calcula custo.
-            custoT = self.calcula_custo(path)
-            return (path, custoT)
-        for (adjacente, peso) in self.m_graph[start]:
-            if adjacente not in visited:
-                resultado = self.procura_DFS(adjacente, end, path, visited)
-                if resultado is not None:
-                    return resultado
-        path.pop()  # se nao encontra remover o que está no caminho......
-        return None
-    
-    def procura_Dijkstra(self, start, end):
+    def procura_Dijkstra(self, start, end, benchmark=False):
         dist = {node: float('inf') for node in self.m_graph.keys()}
         parent = {node: None for node in self.m_graph.keys()}
         dist[start] = 0
 
-        # fila de prioridade
-        pq = [(0, start)]  # (custo acumulado, nodo atual)
+        pq = [(0, start)]
+        expandedCount = 0  
 
         while pq:
             custo_atual, nodo_atual = heapq.heappop(pq)
 
-            if nodo_atual == end:
-                break
-
             if custo_atual > dist[nodo_atual]:
                 continue
 
-            for (vizinho, distancia,velocidade) in self.m_graph[nodo_atual]:
-                novo_custo = custo_atual + (distancia/(velocidade/3.6))
-                if novo_custo < dist[vizinho]:
-                    dist[vizinho] = novo_custo
-                    parent[vizinho] = nodo_atual
-                    heapq.heappush(pq, (novo_custo, vizinho))
+            expandedCount += 1
 
-        # reconstruir caminho
+            for edge in self.m_graph[nodo_atual]:
+                tempo = (edge.distancia * 1000) / (edge.velocidade / 3.6)
+                novo_custo = custo_atual + tempo
+
+                if novo_custo < dist[edge.adjacente]:
+                    dist[edge.adjacente] = novo_custo
+                    parent[edge.adjacente] = nodo_atual
+                    heapq.heappush(pq, (novo_custo, edge.adjacente))
+
         path = []
         if dist[end] < float('inf'):
             nodo = end
@@ -351,86 +263,60 @@ class Graph:
                 nodo = parent[nodo]
             path.reverse()
 
-        return (path, dist[end] if path else None,self.calcula_custo(path))
+        if benchmark:
+            print("Dijkstra - nós expandidos:", expandedCount)
 
-    ####################################
-    # devolve heuristica do nodo
-    ####################################
-    def distancia(lat1, lon1, lat2, lon2):
-        R = 6371000  
-        dlat = math.radians(lat2 - lat1)
-        dlon = math.radians(lon2 - lon1)
+        return (path, self.calcula_distancia_from_path(path), dist[end] if path else None)
 
-        a = math.sin(dlat / 2)**2 + math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(dlon / 2)**2
-        c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
-        return R * c
-
-    def getH(self, nodo,destino):
-        if nodo not in self.m_h.keys():
-            return 1000
-        else:
-            return self.distancia(self.m_graph[nodo].longitude,self.m_graph[nodo].latitude,self.m_graph[destino].longitude,self.m_graph[destino].latitude)
-             
-
-    ##########################################
-    #   Greedy
-    ##########################################
-
-    def greedy(self, start, end):
+    
+    def greedy(self, start, end, benchmark=False):
         # open_list é uma lista de nodos visitados, mas com vizinhos
         # que ainda não foram todos visitados, começa com o  start
         # closed_list é uma lista de nodos visitados
         # e todos os seus vizinhos também já o foram
         open_list = set([start])
         closed_list = set([])
+        expandedCount = 0
 
-        # parents é um dicionário que mantém o antecessor de um nodo
-        # começa com start
-        parents = {}
-        parents[start] = start
+        parents = {start: start}
 
-        while len(open_list) > 0:
+        while open_list:
             n = None
-
-            # encontraf nodo com a menor heuristica
             for v in open_list:
-                if n == None or self.m_h[v] < self.m_h[n]:
+                if n is None or self.getH(v, end) < self.getH(n, end):
                     n = v
 
-            if n == None:
+            if n is None:
                 print('Path does not exist!')
                 return None
 
-            # se o nodo corrente é o destino
-            # reconstruir o caminho a partir desse nodo até ao start
-            # seguindo o antecessor
+            expandedCount += 1
+
             if n == end:
                 reconst_path = []
-
                 while parents[n] != n:
                     reconst_path.append(n)
                     n = parents[n]
-
                 reconst_path.append(start)
-
                 reconst_path.reverse()
 
-                return (reconst_path, self.calcula_custo(reconst_path))
-            # para todos os vizinhos  do nodo corrente
+                if benchmark:
+                    print("Greedy - nós expandidos:", expandedCount)
+
+                return (reconst_path,self.calcula_distancia_from_path(reconst_path),self.calcula_tempo_from_path(reconst_path))
 
             for (m, weight) in self.getNeighbours(n):
-                # Se o nodo corrente nao esta na open nem na closed list
-                # adiciona-lo à open_list e marcar o antecessor
                 if m not in open_list and m not in closed_list:
                     open_list.add(m)
                     parents[m] = n
-
             # remover n da open_list e adiciona-lo à closed_list
             # porque todos os seus vizinhos foram inspecionados
             open_list.remove(n)
             closed_list.add(n)
 
+        if benchmark:
+            print("Greedy - nós expandidos:", expandedCount)
         print('Path does not exist!')
         return None
 
@@ -438,3 +324,64 @@ class Graph:
 
 
 
+    # def procura_BFS(self, start, end):
+    #     # definir nodos visitados para evitar ciclos
+    #     visited = set()
+    #     fila = Queue()
+
+    #     # adicionar o nodo inicial à fila e aos visitados
+    #     fila.put(start)
+    #     visited.add(start)
+
+    #     # garantir que o start node nao tem pais...
+    #     parent = dict()
+    #     parent[start] = None
+
+    #     path_found = False
+    #     while not fila.empty() and path_found == False:
+    #         nodo_atual = fila.get()
+    #         if nodo_atual == end:
+    #             path_found = True
+    #         else:
+    #             for (adjacente, peso) in self.m_graph[nodo_atual]:
+    #                 if adjacente not in visited:
+    #                     fila.put(adjacente)
+    #                     parent[adjacente] = nodo_atual
+    #                     visited.add(adjacente)
+
+    #     # Reconstruir o caminho
+
+    #     path = []
+    #     if path_found:
+    #         path.append(end)
+    #         while parent[end] is not None:
+    #             path.append(parent[end])
+    #             end = parent[end]
+    #         path.reverse()
+    #         # funçao calcula custo caminho
+    #         custo = self.calcula_distancia_from_path(path)
+    #     return (path, custo)
+
+
+    # def procura_DFS(self, start, end, path=[], visited=set()):
+    #     path.append(start)
+    #     visited.add(start)
+
+    #     if start == end:
+    #         # calcular o custo do caminho funçao calcula custo.
+    #         custoT = self.calcula_distancia_from_path(path)
+    #         return (path, custoT)
+    #     for (adjacente, peso) in self.m_graph[start]:
+    #         if adjacente not in visited:
+    #             resultado = self.procura_DFS(adjacente, end, path, visited)
+    #             if resultado is not None:
+    #                 return resultado
+    #     path.pop()  # se nao encontra remover o que está no caminho......
+    #     return None
+    
+    #Devolve a aresta do nodo1 ao nodo2, se existir
+    def get_edge(self, node1, node2) -> Edge | None:
+        for edge in self.m_graph[node1]:
+            if edge.adjacente == node2:
+                return edge
+        return None

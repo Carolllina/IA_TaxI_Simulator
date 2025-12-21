@@ -1,4 +1,6 @@
 import random
+import time
+from Graph import Graph
 
 class Pedido:
 
@@ -7,6 +9,8 @@ class Pedido:
        self.destino=""
        self.numPassageiros=0
        self.horario=""
+       self.esperaMax=0
+       self.esperaAtual=0
        self.prioridade=""
        self.carro=""
   
@@ -15,28 +19,21 @@ class Pedido:
                "\nDestino: "+self.destino+
                "\nNúmero de Passageiros: "+ str(self.numPassageiros) +
                "\nHorario: "+self.horario +
+               "\nPeriodo de espera máxima: "+str(self.esperaMax//60)+"m:"+str(self.esperaMax % 60)+"s"
                "\nPrioridade: "+self.prioridade+
                "\nCarro: "+self.carro)
     
+    def __repr__(self):
+        return ("Origem: " + self.origem +
+               "\nDestino: "+self.destino+
+               "\nNúmero de Passageiros: "+ str(self.numPassageiros) +
+               "\nHorario: "+self.horario +
+               "\nPeriodo de espera máxima: "+str(self.esperaMax//60)+"m:"+str(self.esperaMax % 60)+"s"+
+               "\nPeriodo de espera atual: "+str(self.esperaAtual//60)+"m:"+str(self.esperaAtual % 60)+"s"+
+               "\nPrioridade: "+self.prioridade+
+               "\nCarro: "+self.carro)
     
-    
-    def pedidoRandom(self):
-        locais= ["Sé de Braga", "Arco da Porta Nova", "Avenida da Liberdade", 
-                 "Estação de Comboios", "Universidade do Minho", "Braga Parque",
-                 "Bom Jesus", "Theatro Circo", "Parque da Ponte", "Forum Braga",
-                "Campo das Hortas", "Praça da República", "Posto Galp Avenida", 
-                 "Posto Repsol Variante", "Parque de Estacionamento Central", "Parque do Braga Parque"]
-
-        self.origem=random.choice(locais)
-        locais.remove(self.origem)
-        self.destino=random.choice(locais)
-        self.numPassageiros=random.randint(1,4)
-        minutos=random.randint(0,59)
-        horas=random.randint(0,23)
-        self.horario=str(horas)+":" + str(minutos)+"h"
-        self.prioridade=random.choice(["normal", "urgente", "premium"])
-        self.carro=random.choice(["Combustão", "Elétrico"])
-        return self
+  
 
     def getOrigem(self):
         return self.origem
@@ -46,3 +43,22 @@ class Pedido:
     
     def getPrioridade(self):
         return self.prioridade
+
+    def pedidoRandom(self, locais : list[str], segundos : int):
+        self.origem, self.destino = random.sample(locais, 2)
+        passageiros = [1,2,3,4,5,6,7]
+        chance = [8,9,7,5,2,1,1] #chance de <= 4 = 84%
+        self.numPassageiros=random.choices(passageiros, chance)[0]
+        #minutos=random.randint(0,59)
+        #horas=random.randint(0,23)
+        self.horario=time.ctime(segundos)
+        self.esperaMax=random.randint(180,900)#entre 3 a 15 minutos parece nice
+        self.esperaAtual=0
+        self.prioridade=random.choices(["normal", "urgente", "premium"], [0.6,0.1,0.3])[0]#60%normal, 30%premium e 10%urgente
+        self.carro=random.choices(["Combustão", "Elétrico"], [0.7, 0.3])[0]#70%combustão (indiferente) e 30%elétrico
+
+        return self
+    
+    def incrementaEspera(self, segundos : int):
+        self.esperaAtual += segundos
+

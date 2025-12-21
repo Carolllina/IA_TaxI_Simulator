@@ -19,21 +19,21 @@
   ],
   
   "edges": [
-    { "origem": "1", "destino": "2", "distancia": 250, "velocidade": 20 },
-    { "origem": "1", "destino": "11", "distancia": 300, "velocidade": 25 },
-    { "origem": "2", "destino": "12", "distancia": 400, "velocidade": 25 },
-    { "origem": "12", "destino": "8", "distancia": 200, "velocidade": 20 },
-    { "origem": "8", "destino": "3", "distancia": 350, "velocidade": 30 },
-    { "origem": "3", "destino": "4", "distancia": 700, "velocidade": 35 },
-    { "origem": "3", "destino": "6", "distancia": 1200, "velocidade": 40 },
-    { "origem": "6", "destino": "5", "distancia": 800, "velocidade": 40 },
-    { "origem": "5", "destino": "7", "distancia": 2500, "velocidade": 60 },
-    { "origem": "9", "destino": "10", "distancia": 500, "velocidade": 30 },
-    { "origem": "9", "destino": "5", "distancia": 1300, "velocidade": 45 },
-    { "origem": "4", "destino": "11", "distancia": 900, "velocidade": 35 },
-    { "origem": "3", "destino": "13", "distancia": 150, "velocidade": 20 },
-    { "origem": "10", "destino": "14", "distancia": 300, "velocidade": 30 },
-    { "origem": "12", "destino": "15", "distancia": 100, "velocidade": 20 },
-    { "origem": "6", "destino": "16", "distancia": 50, "velocidade": 15 }
+    { "origem": "1", "destino": "2", "distancia": 0.250, "velocidade": 20 },
+    { "origem": "1", "destino": "11", "distancia": 0.300, "velocidade": 25 },
+    { "origem": "2", "destino": "12", "distancia": 0.400, "velocidade": 25 },
+    { "origem": "12", "destino": "8", "distancia": 0.200, "velocidade": 20 },
+    { "origem": "8", "destino": "3", "distancia": 0.350, "velocidade": 30 },
+    { "origem": "3", "destino": "4", "distancia": 0.700, "velocidade": 35 },
+    { "origem": "3", "destino": "6", "distancia": 1.200, "velocidade": 40 },
+    { "origem": "6", "destino": "5", "distancia": 0.800, "velocidade": 40 },
+    { "origem": "5", "destino": "7", "distancia": 2.500, "velocidade": 60 },
+    { "origem": "9", "destino": "10", "distancia": 0.500, "velocidade": 30 },
+    { "origem": "9", "destino": "5", "distancia": 1.300, "velocidade": 45 },
+    { "origem": "4", "destino": "11", "distancia": 0.900, "velocidade": 35 },
+    { "origem": "3", "destino": "13", "distancia": 0.150, "velocidade": 20 },
+    { "origem": "10", "destino": "14", "distancia": 0.300, "velocidade": 30 },
+    { "origem": "12", "destino": "15", "distancia": 0.100, "velocidade": 20 },
+    { "origem": "6", "destino": "16", "distancia": 0.050, "velocidade": 15 }
   ]
 }

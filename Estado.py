@@ -1,0 +1,303 @@
+import sys
+from Graph import Graph
+from node import Node
+from Pedidos import Pedido
+from Abastecimento import Abastecimento
+from Carro import Carro
+import random
+import time
+from edge import Edge
+
+class Estado:
+
+    #Construtor parametrizado de um Estado, ele recebe o grafo e a lista dos carros
+    def __init__(self, g : Graph, gOriginal: Graph, carros : list[Carro], pedidos : list[Pedido], nomes : list[str], postos : list[str]):
+        self.grafo = g
+        self.gOriginal = gOriginal
+        self.carrosLivres = [c for c in carros if c.percurso == [] and c.distanciaAteProximoNodo == 0]
+        self.carrosOcupados = [c for c in carros if c.percurso != [] or c.distanciaAteProximoNodo != 0]
+        self.timer = 0
+        self.pedidosNormais = [p for p in pedidos if p.prioridade == "normal"]
+        self.pedidosUrgentes = [p for p in pedidos if p.prioridade == "urgente"]
+        self.pedidosPremium = [p for p in pedidos if p.prioridade == "premium"]
+        self.pedidosPerdidos = 0
+        self.pedidosRealizados = 0
+        self.nomesNodos = nomes
+        self.abastecimento = Abastecimento(postos)
+        self.tempo = int(time.time())
+    
+    #Converte o estado para string de forma extremamente básica, só usando os métodos __str__ daqueles que contém
+    def __str__(self):
+        out = "Estado:"
+        out = out + str(self.grafo)
+        out = out + "\n" + str(self.carrosLivres) + "\n"
+        out = out + "\n" + str(self.carrosOcupados) + "\n"
+        out = out + "\n" +"Tempo até timer resetar: " +str(self.timer) + "\n"
+        out = out + str(self.pedidosNormais)
+        out = out + str(self.pedidosUrgentes)
+        out = out + str(self.pedidosPremium)
+        out = out + "Pedidos perdidos:"+str(self.pedidosPerdidos)
+        out = out + "Pedidos realizados:"+str(self.pedidosRealizados)
+        return out
+
+    #Atualiza todos os carros que se tem, considerando um dado periodo de tempo
+    def atualizaTodosCarros(self, periodo : int):
+        for carro in self.carrosOcupados :
+            carro.atualizarCarro(self.grafo, self.carrosLivres, self.carrosOcupados ,periodo)
+    
+    #Acrescenta um pedido à lista a que pertence, dependendo da prioridade
+    def acrescentaPedido(self, pedido : Pedido):
+        match pedido.prioridade:
+            case "urgente":
+                self.pedidosUrgentes.append(pedido)
+            case "premium":
+                self.pedidosPremium.append(pedido)
+            case _:
+                self.pedidosNormais.append(pedido)
+
+    
+    #Retira o pedido que foi respondido da sua lista
+    def removePedido(self, pedido : Pedido):
+        if pedido != None:
+            match pedido.prioridade:
+                case "urgente":
+                    self.pedidosUrgentes.remove(pedido)
+                case "premium":
+                    self.pedidosPremium.remove(pedido)
+                case _:
+                    self.pedidosNormais.remove(pedido)
+
+    #Elimina os pedidos que tenham um tempo de espera atual superior ao tempo de espera máximo deles
+    def eliminaPedidosExpirados(self):
+        for pedido in self.pedidosNormais:
+            if pedido.esperaAtual >= pedido.esperaMax:
+                self.pedidosNormais.remove(pedido)
+                self.pedidosPerdidos += 1
+        for pedido in self.pedidosPremium:
+            if pedido.esperaAtual >= pedido.esperaMax:
+                self.pedidosPremium.remove(pedido)
+                self.pedidosPerdidos += 1
+        for pedido in self.pedidosUrgentes:
+            if pedido.esperaAtual >= pedido.esperaMax:
+                self.pedidosUrgentes.remove(pedido)
+                self.pedidosPerdidos += 1
+
+    #Cria pedidos se já tiver passado tempo suficiente desde o último
+    #e associa um carro ao pedido mais prioritário
+    def atualizaPedidos(self, segundos : int, tempo : int) -> bool:
+        #incrementa o tempo que o cliente passou à espera 
+        for pedido in self.pedidosNormais+self.pedidosPremium+self.pedidosUrgentes:
+            pedido.incrementaEspera(segundos)
+
+        #Elimina os pedidos que estão à espera há muito tempo
+        self.eliminaPedidosExpirados()
+
+        #Verifica se cria um pedido novo
+        if (self.timer <= 0):
+            pedido = Pedido().pedidoRandom(self.nomesNodos, tempo)
+            self.acrescentaPedido(pedido)
+            possivelCongestionamento = random.randint(1,25)
+            # Remover congestionamento 16%
+            if len(Edge.modifiedEdges) != 0:
+                if possivelCongestionamento > 20 and possivelCongestionamento < 25:  
+                    edge, origem, indexEdge = Edge.modifiedEdges.pop(random.randint(0, len(Edge.modifiedEdges)-1))
+                    self.grafo.m_graph[origem][indexEdge].cancelarCongestionamento(origem,indexEdge,self.gOriginal)
+            # Gerar congestionamento 4%
+            if possivelCongestionamento == 25:
+                (edge,nome,edgeIndex) = self.grafo.getRandomEdge(possivelCongestionamento)
+                # reduzir velocidade
+                edge.congestionarEdge(nome,edgeIndex)
+            self.timer = random.randint(45,120) # cria 1 pedido a cada 45segundos~2minutos
+        
+        
+        if len(self.pedidosNormais) > 0:
+            print("pedidos Normais: " + str(len(self.pedidosNormais)))
+        if len(self.pedidosUrgentes) > 0:
+            print("pedidos Urgentes: " + str(len(self.pedidosUrgentes)))
+        if len(self.pedidosPremium) > 0:
+            print("pedidos Premium: " + str(len(self.pedidosPremium)) + "\n")
+
+
+        #tenta satisfazer os pedidos por ordem (1º urgentes, depois premium e por fim normais)
+        for pedido in self.pedidosUrgentes + self.pedidosPremium + self.pedidosNormais:
+            if self.carrosLivres != []:#Ainda há carros disponíveis
+                if self.escolherCarro(pedido):#True => pedido aceite
+                    self.removePedido(pedido)
+                    self.pedidosRealizados += 1
+                    #break
+            else: 
+                break
+            
+            
+
+    #Atualiza o estado completo, tanto o timer entre pedidos, como as listas de pedidos e os carros
+    def atualizaEstado(self):
+        periodo = 1#Periodo de tempo entre cada atualização, 1 = 1seg
+        self.tempo += periodo
+        self.timer -= periodo
+        self.atualizaPedidos(periodo, self.tempo)
+        self.atualizaTodosCarros(periodo)
+        #print(self.timer)
+        
+
+
+    #Escolhe o melhor carro para satisfazer um dado pedido, 
+    #atualizando-lhe informações como o percurso a fazer e distância do próximo nó
+    def escolherCarro (self, pedido : Pedido) -> bool:
+
+        custos:list[(float)] = list()
+        melhorCaminho:list[list[(str)]] = list()  
+        distanciaCarroCliente: list[(float)] = list()
+
+
+        #Atualização dos custos, considerando apenas o caminho do cliente
+        inicio = pedido.origem 
+        fim = pedido.destino
+        (caminho, distancia, tempo) = self.grafo.procura_aStar(inicio, fim)
+        #print((caminho,distancia,tempo))
+        for carro in self.carrosLivres:
+            custos.append(tempo)
+            melhorCaminho.append(caminho)
+            distanciaCarroCliente.append(distancia)                 
+
+        #print(custos)
+
+
+        #Adição do custo do caminho entre a posição inicial do carro e a do cliente
+        fim = inicio
+
+
+        for carro in self.carrosLivres:
+
+            #lista de carros livres não dá garantias de que id = posição no array
+            indice = self.carrosLivres.index(carro)
+            
+            #filtro de carros em uso / tipo correto quando se quer elétrico / demasiado pequenos
+            if carro.satisfazPedido(pedido): 
+                
+                inicio:str = carro.nodoAtual
+                (caminho, distanciaCarroAteCliente, custoCarroCliente) = self.grafo.procura_aStar(inicio, fim)
+                
+                #Carro não é válido para atender o cliente se não chegar até ele a tempo
+                if custoCarroCliente > pedido.esperaMax - pedido.esperaAtual:
+                    custos[indice] = sys.maxsize
+
+                else:
+                    #Guardar uma lista dos caminhos de cada carro, para saber o caminho que o melhor irá percorrer no final
+                    if caminho[0] != melhorCaminho[indice][0] and len(melhorCaminho[indice]) > 1:#Ter em causa o caso do carro começar já no nodo do cliente
+                        melhorCaminho[indice] = caminho + melhorCaminho[indice][1:]
+                    
+                    #Momento da atualização do custo consuante os lugares utilizados vs disponíveis
+                    #TO DO
+                    pesoLugaresUtilizados : float = 1
+                    pesoDemora : float = 1
+                    pesoPoucaAutonomia : float = 1
+                    pesoEletrico : float = 1
+                    match pedido.prioridade: #normal / urgente / premium
+                        case "normal":
+                            #incrementa o custo em até 120% 
+                            pesoLugaresUtilizados = 1.2 - pedido.numPassageiros/carro.lugares *0.2
+                            pesoDemora = 1 + custoCarroCliente/pedido.esperaMax * 0.2
+                            pesoPoucaAutonomia += carro.poucaAutonomiaRestante()
+                            if pedido.carro == 'Combustão' and carro.tipo == 'Elétrico':
+                                    pesoEletrico += 0.25
+                        case "premium": #importa-se apenas a % de gasolina/bateeria do carro ...?
+                            pesoDemora = 1 + custoCarroCliente/pedido.esperaMax * 0.2
+                            pesoLugaresUtilizados = 1.2 - pedido.numPassageiros/carro.lugares *0.2
+
+                        #caso seja urgente não é afetado por nada, só importa ser o carro que entrega o cliente mais depressa
+
+                    custos[indice] += round(pesoLugaresUtilizados * pesoDemora * pesoPoucaAutonomia * pesoEletrico *custoCarroCliente, 4)
+            else:
+                #print ("carro inválido para o pedido (demasiado pequeno ou de tipo errado) ")
+                custos[indice] = sys.maxsize
+        #print("\n\n\n")
+        #print(custos)
+        
+        #Seleção do carro a utilizar, selecionando aquele com menor custo
+        minimo = min(custos)
+        indiceCarro = custos.index(minimo)
+        carro = self.carrosLivres[indiceCarro]
+        if custos[indiceCarro] == sys.maxsize:
+            #print ("Nenhum carro livre conseguiu satisfazer atualmente o pedido")
+            return False
+        #print ("\nId do carro selecionado:"+str(indiceCarro)+"; Custo:"+str(minimo))
+        #print(carros[indiceCarro])
+        custos_ordenados = sorted(custos)
+        
+        ##########################Verificação do abastecimento##########################
+        
+        #verificar aqui se ele ficou com pouca gasolina e se ele nao tem gasolina 
+        # O carro nao tem gasolina suficiente para a viagem  então vai ser escolhido outro e mandado esse atestar
+        if(not self.abastecimento.carro_gasolina_suficiente_viagem_posto(self.grafo, carro, distanciaCarroCliente[indiceCarro], distancia, pedido.destino)):
+            print("O carro selecionado não tem gasolina suficiente. \n")
+            carroSuplente = None
+            for custo in custos_ordenados[1:]:
+                indiceCarroSuplente = custos.index(custo)#encontrar o índice na lista não ordenada
+                # Se este carro já tem gasolina suficiente, escolhe-o
+                if self.abastecimento.carro_gasolina_suficiente_viagem_posto(self.grafo, self.carrosLivres[indiceCarroSuplente], distanciaCarroCliente[indiceCarroSuplente], distancia, pedido.destino):
+                    carroSuplente = self.carrosLivres[indiceCarroSuplente]
+                    #print("Carro Suplente:", carroSuplente)
+                    break
+            print("O id do segundo melhor carro é: " + str(carroSuplente) + " e este vai realizar o pedido")
+            #Mandar a 1º escolha ir reabastecer
+            self.abastecimento.abastecer_se_preciso(self.grafo, carro)
+            carro.insereCarroPorID(self.carrosOcupados)
+            self.carrosLivres.remove(carro)
+
+            #mandar a 2º escolha fazer o caminho
+            if carroSuplente != None:
+                carroSuplente.ultimoPedido = pedido
+                carroSuplente.recebePercurso(melhorCaminho[indiceCarroSuplente], self.grafo)
+                carroSuplente.insereCarroPorID(self.carrosOcupados)
+                self.carrosLivres.remove(carroSuplente)
+            else: #Não há carro suplente possível
+                return False
+            
+        #O carro tem gasolina suficiente para a viagem e até ao posto e + um pouco mas no fim vai atestar
+        elif(self.abastecimento.carro_gasolina_insuficiente_continuar_apos_viagem(self.grafo, carro, distanciaCarroCliente[indiceCarro], distancia, pedido.destino)):
+            #Atualização da posição atual do carro (assume teletransporte lol, sem conceito de tempo)
+            carro.ultimoPedido = pedido
+            carro.recebePercurso(melhorCaminho[indiceCarro], self.grafo)
+            self.abastecimento.abastecer_se_preciso(self.grafo,carro)
+            carro.insereCarroPorID(self.carrosOcupados)
+            self.carrosLivres.remove(carro)
+            #print("O carro selecionado " + str(indiceCarro) + " realizará a viagem e irá reabastecer de seguida.")
+        
+        #O carro tem gasolina suficiente para realizar a viagem e continuar a trabalhar sem atestar
+        else:
+            #print("\n O carro escolhido tem gasolina suficiente para realizar a viagem sem precisar de abastecer no fim")
+            carro.ultimoPedido = pedido
+            carro.recebePercurso(melhorCaminho[indiceCarro], self.grafo)
+            carro.insereCarroPorID(self.carrosOcupados)
+            self.carrosLivres.remove(carro)
+
+        return True
+
+
+    #Verifica se os carros estão todos ocupados
+    def todosCarrosOcupados(self) -> bool:
+        return len (self.carrosLivres) == 0
+    
+    #Verifica se os carros estão todos livres
+    def todosCarrosLivres(self) -> bool:
+        return len (self.carrosOcupados) == 0
+    
+    #Verifica se os carros estão todos a necessitar de parar e ir à bomba
+    #false => ainda existe algum carro com distanciaRestante suficiente para atender alguem futuramente
+    def todosSemDistanciaRestanteSuficiente(self, margem : int) -> bool:
+        todosNecessitamIrBomba : bool = True
+        for carro in self.carrosLivres + self.carrosOcupados:
+            if carro.distanciaRestante > margem:
+                todosNecessitamIrBomba = False
+                break
+        return todosNecessitamIrBomba
+    
+    #Calcula a média das distâncias percorridas por cada carro, e devolve-as numa lista 
+    #ordenada segundo os ids dos carros a que os valores fazem referência
+    def todasAsMediasPorId(self) -> list[float]:
+        medias : list[float] = list()
+        for carro in self.carrosLivres + self.carrosOcupados:
+            medias.insert(carro.id, carro.distanciaMediaPorPedido())
+        return medias
+
