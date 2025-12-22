@@ -1,6 +1,7 @@
 from Graph import Graph
 from node import Node
 from Pedidos import Pedido
+from simulacao import simular
 from edge import Edge
 from Estado import Estado
 from Carro import Carro
@@ -179,8 +180,8 @@ def main():
             input("prima enter para continuar")
 
         elif saida == 2:
-            g.desenha()
-
+            simular(g)
+            #g.desenha()
         elif saida == 3:
             print(g.m_graph.keys())
             input("prima enter para continuar")

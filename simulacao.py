@@ -1,0 +1,352 @@
+import pygame
+import math
+import json
+import random
+from Graph import Graph
+from Pedidos import Pedido
+from Estado import Estado
+from Carro import Carro
+# ------------------------------
+# Configurações da tela
+# ------------------------------
+SCREEN_WIDTH, SCREEN_HEIGHT = 1800, 1100
+NODE_RADIUS = 20
+FPS = 10
+VELOCIDADE_CARRO = 5  # pixels por frame
+
+# Cores
+WHITE = (255, 255, 255)
+BLACK = (0, 0, 0)
+BLUE = (50, 100, 255)
+GREEN = (0, 200, 0)
+RED = (255, 50, 50)
+GOLD = (255, 215, 0)
+GRAY = (200, 200, 200)
+
+# Inicializar Pygame
+pygame.init()
+screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+pygame.display.set_caption("Simulação de Táxis")
+clock = pygame.time.Clock()
+font = pygame.font.SysFont(None, 20)
+
+
+
+def criar_estado(grafo):
+    carros = carregar_carros()
+    pedidos = []
+    nomes = [n.getName() for n in grafo.getNodes()]
+    postos = ["Posto Galp Avenida", "Posto Repsol Variante"]  
+
+    return Estado(
+        g=grafo,
+        gOriginal=grafo,
+        carros=carros,
+        pedidos=pedidos,
+        nomes=nomes,
+        postos=postos
+    )
+
+
+def inicializar_posicoes_carros(estado, pos):
+    for carro in estado.carrosLivres + estado.carrosOcupados:
+        carro.x, carro.y = pos[carro.nodoAtual]
+
+def atualizar_visual_carro(carro, pos, grafo):
+    """
+    Calcula x,y exclusivamente a partir de:
+    - nodoAtual
+    - percurso
+    - distanciaAteProximoNodo
+    """
+
+    # Se o carro está parado num nodo
+    if not carro.percurso or carro.distanciaAteProximoNodo == 0:
+        carro.x, carro.y = pos[carro.nodoAtual]
+        return
+
+    origem = carro.nodoAtual
+    destino = carro.percurso[0]
+
+    # Segurança
+    if origem not in pos or destino not in pos:
+        carro.x, carro.y = pos.get(origem, (0, 0))
+        return
+
+    # Obter distância total da aresta
+    dist_total = None
+    for edge in grafo.m_graph.get(origem, []):
+        if edge.adjacente == destino:
+            dist_total = edge.distancia
+            break
+
+    # Se não encontrou a aresta
+    if dist_total is None or dist_total == 0:
+        carro.x, carro.y = pos[origem]
+        return
+
+    # Fração já percorrida
+    progresso = 1 - (carro.distanciaAteProximoNodo / dist_total)
+    progresso = max(0.0, min(1.0, progresso))
+
+    x0, y0 = pos[origem]
+    x1, y1 = pos[destino]
+
+    carro.x = x0 + progresso * (x1 - x0)
+    carro.y = y0 + progresso * (y1 - y0)
+
+
+
+
+
+# ------------------------------
+def carregar_carros(caminho="carros.json"):
+    with open(caminho, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    carros: list[Carro] = []
+
+    for c in data["carros"]:
+        carro = Carro(
+            id=c["id"],
+            tipo=c["tipo"],
+            distanciaMaxima=c["distanciaMaxima"],
+            distanciaRestante=c["distanciaRestante"],
+            nodoAtual=c["nodoAtual"],
+            lugares=c["lugares"],
+            percurso=c["percurso"],
+            distanciaAteProximoNodo=c["distanciaAteProximoNodo"]
+        )
+
+        # -----------------------------
+        # VISUAL-ONLY ATTRIBUTES (Pygame)
+        # -----------------------------
+        carro.x = 0.0
+        carro.y = 0.0
+        carro.velocidadeAtual = 0.0
+
+        carros.append(carro)
+
+    return carros
+
+
+def gerar_posicoes_geo(grafo):
+    nodes = grafo.getNodes()
+
+    # Extract lat/lon
+    lats = [float(n.getLat()) for n in nodes]
+    lons = [float(n.getLon()) for n in nodes]
+
+    min_lat, max_lat = min(lats), max(lats)
+    min_lon, max_lon = min(lons), max(lons)
+
+    # Padding so nodes do not stick to borders
+    margin = 50
+
+    # Create scale factors
+    scale_x = ((SCREEN_WIDTH - 2 * margin) / (max_lon - min_lon))
+    scale_y = ((SCREEN_HEIGHT - 2 * margin) / (max_lat - min_lat))
+
+    # Slight correction so map is proportionally correct
+    scale = min(scale_x, scale_y)
+
+    pos = {}
+    for node in nodes:
+        # Convert lat/lon → screen
+        x = margin + (node.getLon() - min_lon) * scale
+        y = SCREEN_HEIGHT - 5 * margin - (node.getLat() - min_lat) * scale
+        pos[node.getName()] = (int(x), int(y))
+
+
+    return pos
+
+
+
+# ------------------------------
+# Simulação principal
+# ------------------------------
+def simular(grafo):
+    tempo_logico = 0.0
+
+    pos = gerar_posicoes_geo(grafo)
+    estado = criar_estado(grafo)
+    inicializar_posicoes_carros(estado, pos)
+
+    # Load images ONCE
+    carro_eletrico_img = pygame.transform.scale(
+        pygame.image.load("carro_eletrico.png").convert_alpha(), (70, 70)
+    )
+    carro_combustao_img = pygame.transform.scale(
+        pygame.image.load("carro_combustao.png").convert_alpha(), (70, 70)
+    )
+
+    img_normal = pygame.transform.scale(
+        pygame.image.load("pessoa_normal.png").convert_alpha(), (70, 70)
+    )
+    img_urgente = pygame.transform.scale(
+        pygame.image.load("pessoa_urgente.png").convert_alpha(), (70, 70)
+    )
+    img_premium = pygame.transform.scale(
+        pygame.image.load("pessoa_premium.png").convert_alpha(), (70, 70)
+    )
+
+    tempo_multiplier = 1.0
+    running = True
+    barra_x=50
+    barra_y = 950
+    barra_largura = 300
+    barra_altura = 20
+
+    tempo_min = 0.5
+    tempo_max = 5.0
+    tempo_multiplier = 1.0
+
+    barra_pos = (tempo_multiplier - tempo_min) / (tempo_max - tempo_min)
+    arrastando = False
+
+    while running:
+        screen.fill(WHITE)
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+
+            elif event.type == pygame.MOUSEBUTTONDOWN:
+                mx, my = event.pos
+                indicador_x = barra_x + int(barra_pos * barra_largura)
+                indicador_rect = pygame.Rect(indicador_x - 8, barra_y - 8, 16, barra_altura + 16)
+
+                if indicador_rect.collidepoint(mx, my):
+                    arrastando = True
+
+            elif event.type == pygame.MOUSEBUTTONUP:
+                arrastando = False
+
+            elif event.type == pygame.MOUSEMOTION and arrastando:
+                mx, _ = event.pos
+                mx = max(barra_x, min(barra_x + barra_largura, mx))
+                barra_pos = (mx - barra_x) / barra_largura
+
+                # quantização em passos de 0.1
+                passos = round(barra_pos * ((tempo_max - tempo_min) / 0.1))
+                tempo_multiplier = tempo_min + passos * 0.1
+                barra_pos = (tempo_multiplier - tempo_min) / (tempo_max - tempo_min)
+
+        acumulador = getattr(simular, "acumulador", 0.0)
+        acumulador += tempo_multiplier
+
+        while acumulador >= 1.0:
+            estado.atualizaEstado()   # 1 segundo lógico
+            acumulador -= 1.0
+            tempo_logico += 1  
+
+        simular.acumulador = acumulador
+
+        for carro in estado.carrosOcupados:
+            pedido = getattr(carro, "ultimoPedido", None)
+
+           # Inicializa atributos visuais
+            if not hasattr(carro, "estadoPedidoVisual"):
+                carro.estadoPedidoVisual = "espera"
+                carro.tempoPickup = None
+                carro.tempoEntrega = None
+                carro.pedidoVisual = pedido  # mantém referência separada
+    
+                print(str(carro.id) + " nao tem")
+            # Pickup
+            if carro.estadoPedidoVisual == "espera" and carro.nodoAtual == pedido.origem:
+                carro.estadoPedidoVisual = "em_viagem"
+                print(str(carro.id) + " em viagem")
+
+
+
+
+        for carro in estado.carrosLivres:
+            pedido = getattr(carro, "ultimoPedido", None)
+
+            if hasattr(carro,"estadoPedidoVisual") and carro.estadoPedidoVisual == "entregue" :
+                if tempo_logico - carro.tempoEntrega >= 20:  # 3 segundos
+                    carro.estadoPedidoVisual = None
+                    carro.tempoEntrega = None
+                    carro.pedidoVisual = None  # agora remove a pessoa
+                    print(str(carro.id) + " sai")
+
+            elif hasattr(carro,"estadoPedidoVisual")  and carro.estadoPedidoVisual == "em_viagem" and carro.nodoAtual == pedido.destino:
+                carro.estadoPedidoVisual = "entregue"
+                carro.tempoEntrega = tempo_logico
+                print(str(carro.id) + " entregue")
+
+                
+
+
+     
+        # Draw edges
+        for nodo in grafo.m_graph.keys():
+            for edge in grafo.m_graph[nodo]:
+                if edge.velocidade <= 20:
+                    cor = RED
+                elif edge.velocidade <= 40:
+                    cor = (255, 165, 0)
+                else:
+                    cor = GREEN
+                pygame.draw.line(screen, cor, pos[nodo], pos[edge.adjacente], 6)
+
+        # Draw nodes
+        for nodo, (x, y) in pos.items():
+            pygame.draw.circle(screen, BLUE, (x, y), NODE_RADIUS)
+            screen.blit(font.render(nodo, True, BLACK), (x - 15, y + 25))
+      
+        # Update & draw cars
+        for carro in estado.carrosOcupados:
+            if carro.percurso:
+                atualizar_visual_carro(carro, pos, grafo)
+            img = carro_eletrico_img if carro.tipo == "Elétrico" else carro_combustao_img
+            rect = img.get_rect(center=(int(carro.x), int(carro.y)))
+            screen.blit(img, rect)
+
+
+        for carro in estado.carrosOcupados + estado.carrosLivres:
+            pedido = getattr(carro, "pedidoVisual", None)
+            if not pedido:
+                continue
+
+                    # Desenhar pessoas
+            if carro.estadoPedidoVisual in ["espera", "pickup"]:
+                x, y = pos[pedido.origem]
+            elif carro.estadoPedidoVisual == "entregue":
+                x, y = pos[pedido.destino]
+            else:
+                continue
+
+            img = {
+                "normal": img_normal,
+                "urgente": img_urgente,
+                "premium": img_premium
+            }[pedido.prioridade]
+
+            screen.blit(img, img.get_rect(center=(x, y - 30)))
+
+
+
+
+
+        #Draw barra do tempo
+        pygame.draw.rect(
+                screen,
+                (180, 180, 180),
+                (barra_x, barra_y, barra_largura, barra_altura)
+            )
+
+        indicador_x = barra_x + int(barra_pos * barra_largura)
+        pygame.draw.rect(
+                screen,
+                (50, 150, 50),
+                (indicador_x - 6, barra_y - 6, 12, barra_altura + 12)
+            )
+
+        txt = font.render(f"Velocidade do tempo: {tempo_multiplier:.1f}x", True, BLACK)
+        screen.blit(txt, (barra_x, barra_y - 25))
+
+        pygame.display.flip()
+        clock.tick(FPS)
+
+    pygame.quit()

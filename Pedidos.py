@@ -33,6 +33,17 @@ class Pedido:
                "\nPrioridade: "+self.prioridade+
                "\nCarro: "+self.carro)
     
+  
+
+    def getOrigem(self):
+        return self.origem
+    
+    def getDestino(self):
+        return self.destino
+    
+    def getPrioridade(self):
+        return self.prioridade
+
     def pedidoRandom(self, locais : list[str], segundos : int):
         self.origem, self.destino = random.sample(locais, 2)
         passageiros = [1,2,3,4,5,6,7]
@@ -50,3 +61,4 @@ class Pedido:
     
     def incrementaEspera(self, segundos : int):
         self.esperaAtual += segundos
+
