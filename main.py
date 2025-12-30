@@ -12,6 +12,8 @@ from random import randint
 import math
 import os
 import osmnx as ox
+import copy
+
 
 def load_or_download_graph(place_name="Braga, Portugal", file_path="braga.graphml"):
     if os.path.exists(file_path):
@@ -59,7 +61,7 @@ def osmnx_to_graph(G, gTarget):
     return somatorio_velocidades/num_velocidades
 
 
-def carregarGrafosSimulacao(g: Graph,gOriginal: Graph, grafo_json):
+def carregarGrafosSimulacao(g: Graph, grafo_json):
 
     id_para_nome = {n["id"]: n["nome"] for n in grafo_json["nodes"]}
     id_para_coord = {n["id"]: (n["lat"], n["lon"]) for n in grafo_json["nodes"]}
@@ -86,21 +88,10 @@ def carregarGrafosSimulacao(g: Graph,gOriginal: Graph, grafo_json):
             lon_destino
         )
 
-        gOriginal.add_edge(
-            origem_nome,
-            destino_nome,
-            distancia,
-            velocidade,
-            lat_origem,
-            lon_origem,
-            lat_destino,
-            lon_destino
-        )
         num_velocidades += 1
         somatorio_velocidades += velocidade
     velocidadeMedia = math.floor(somatorio_velocidades/num_velocidades)
     g.velocidadeMedia = velocidadeMedia
-    gOriginal.velocidadeMedia = velocidadeMedia
     
 
 def main():
@@ -121,7 +112,9 @@ def main():
     nomes = [n["nome"] for n in grafo_json["nodes"]]
     postos = [n["nome"] for n in grafo_json["nodes"] if n["tipo"] == "posto_gasolina"]
 
-    carregarGrafosSimulacao(g,gOriginal,grafo_json)
+    carregarGrafosSimulacao(g,grafo_json)
+    gOriginal = copy.deepcopy(g)
+
 
     carros:list[dict] = []
     with open("carros.json", "r", encoding="utf-8") as f:

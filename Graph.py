@@ -20,6 +20,7 @@ class Graph:
         self.m_h = {}
         self.hCache = {}      
         self.velocidadeMedia = 0
+        self.modifiedEdges = []
 
     def __str__(self):
         out = ""

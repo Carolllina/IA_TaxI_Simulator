@@ -3,11 +3,11 @@ from random import randint
 
 
 class Edge:
-    modifiedEdges = []
     def __init__(self, adjacente, distancia, velocidade):
         self.adjacente = str(adjacente)
         self.distancia = distancia
         self.velocidade = velocidade
+        self.velocidadeOriginal = velocidade
         self.contingencia = False
 
     def getAdjacente(self):
@@ -59,13 +59,15 @@ class Edge:
         )
         
     
-    def congestionarEdge(self,nome,edgeIndex):
-        self.velocidade = self.velocidade / 2
-        self.contingencia = True
-        Edge.modifiedEdges.append((self, nome, edgeIndex))
+    def congestionarEdge(self,nome,edgeIndex,grafo):
+        edge = grafo.m_graph[nome][edgeIndex]
+        edge.velocidade /= 2
+        edge.contingencia = True
+        grafo.modifiedEdges.append((nome, edgeIndex))
         
-    def cancelarCongestionamento(self,origem,indexEdge,gOriginal):
-        normalVel = gOriginal.m_graph[origem][indexEdge].velocidade
-        self.velocidade = normalVel
+    def cancelarCongestionamento(self):
+        # print("Cancelar"+str(self.velocidade))
+        self.velocidade = self.velocidadeOriginal
+        # print("Cancelar"+str(self.velocidade))
         self.contingencia = False
         
