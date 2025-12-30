@@ -166,6 +166,74 @@ def gerar_posicoes_geo(grafo):
 
 
 
+def atualizar_estado_visual_pedidos(estado, tempo_logico):
+    for carro in estado.carrosOcupados:
+
+        # Novo pedido: inicializa visual
+        if (
+            carro.ultimoPedido is not None
+            and (
+                not hasattr(carro, "pedidoVisual")
+                or carro.pedidoVisual is None
+                or carro.pedidoVisual != carro.ultimoPedido
+            )
+        ):
+            carro.pedidoVisual = carro.ultimoPedido
+            carro.estadoVisual = "espera"
+            carro.tempoEntregaVisual = None
+
+
+        pedido = carro.pedidoVisual
+
+        if carro.estadoVisual == "espera" and carro.nodoAtual == pedido.origem:
+            carro.estadoVisual = "em_viagem"
+
+        elif (
+            carro.estadoVisual == "em_viagem"
+            and carro.nodoAtual == pedido.destino
+        ):
+            carro.estadoVisual = "entregue"
+            carro.tempoEntregaVisual = tempo_logico
+
+        for carro in estado.carrosOcupados + estado.carrosLivres:
+            if (
+                hasattr(carro, "estadoVisual")
+                and carro.estadoVisual == "entregue"
+                and tempo_logico - carro.tempoEntregaVisual >= 20
+            ):
+                carro.pedidoVisual = None
+                carro.estadoVisual = None
+                carro.tempoEntregaVisual = None
+
+
+
+def desenhar_pessoas(screen, estado, pos, imagens):
+    for carro in estado.carrosOcupados + estado.carrosLivres:
+
+        if not hasattr(carro, "pedidoVisual"):
+            continue
+
+        pedido = carro.pedidoVisual
+        estadoVisual = getattr(carro, "estadoVisual", None)
+
+        if not pedido or not estadoVisual:
+            continue
+
+        if estadoVisual == "espera":
+            x, y = pos[pedido.origem]
+
+        elif estadoVisual == "entregue":
+            x, y = pos[pedido.destino]
+
+        else:
+            continue  
+
+        img = imagens[pedido.prioridade]
+        screen.blit(img, img.get_rect(center=(x, y - 30)))
+
+
+
+
 def simular(grafo):
     screen, clock, font = init_pygame()
     tempo_logico = 0.0
@@ -266,46 +334,12 @@ def simular(grafo):
 
         while acumulador >= 1.0:
             estado.atualizaEstado(algoritmo_selecionado)   # 1 segundo lógico
+            atualizar_estado_visual_pedidos(estado, tempo_logico)
             acumulador -= 1.0
             tempo_logico += 1  
 
         simular.acumulador = acumulador
 
-        for carro in estado.carrosOcupados:
-            pedido = getattr(carro, "ultimoPedido", None)
-
-           # Inicializa atributos visuais
-            if not hasattr(carro, "estadoPedidoVisual"):
-                carro.estadoPedidoVisual = "espera"
-                carro.tempoPickup = None
-                carro.tempoEntrega = None
-                carro.pedidoVisual = pedido  # mantém referência separada
-    
-                #print(str(carro.id) + " nao tem")
-            # Pickup
-            if carro.estadoPedidoVisual == "espera" and carro.nodoAtual == pedido.origem:
-                carro.estadoPedidoVisual = "em_viagem"
-                #print(str(carro.id) + " em viagem")
-
-
-
-
-        for carro in estado.carrosLivres:
-            pedido = getattr(carro, "ultimoPedido", None)
-
-            if hasattr(carro,"estadoPedidoVisual") and carro.estadoPedidoVisual == "entregue" :
-                if tempo_logico - carro.tempoEntrega >= 20:  # 20 segundos logicos
-                    carro.estadoPedidoVisual = None
-                    carro.tempoEntrega = None
-                    carro.pedidoVisual = None  # agora remove a pessoa
-                    #print(str(carro.id) + " sai")
-
-            elif hasattr(carro,"estadoPedidoVisual")  and carro.estadoPedidoVisual == "em_viagem" and carro.nodoAtual == pedido.destino:
-                carro.estadoPedidoVisual = "entregue"
-                carro.tempoEntrega = tempo_logico
-                #print(str(carro.id) + " entregue")
-
-                
      
         # Draw edges
         for nodo in grafo.m_graph.keys():
@@ -332,26 +366,15 @@ def simular(grafo):
             screen.blit(img, rect)
 
 
-        for carro in estado.carrosOcupados + estado.carrosLivres:
-            pedido = getattr(carro, "pedidoVisual", None)
-            if not pedido:
-                continue
 
-            # Desenhar pessoas
-            if carro.estadoPedidoVisual in ["espera", "pickup"]:
-                x, y = pos[pedido.origem]
-            elif carro.estadoPedidoVisual == "entregue":
-                x, y = pos[pedido.destino]
-            else:
-                continue
+        imagens_pessoas = {
+            "normal": img_normal,
+            "urgente": img_urgente,
+            "premium": img_premium
+        }
 
-            img = {
-                "normal": img_normal,
-                "urgente": img_urgente,
-                "premium": img_premium
-            }[pedido.prioridade]
+        desenhar_pessoas(screen, estado, pos, imagens_pessoas)
 
-            screen.blit(img, img.get_rect(center=(x, y - 30)))
 
         
         # Sidebar background
@@ -388,7 +411,7 @@ def simular(grafo):
             else:
                 energia = f"Combustível: {carro.distanciaRestante:.1f}/{carro.distanciaMaxima:.1f} km ({percent:.0f}%)"
 
-            info1 = f"ID {carro.id} | {carro.tipo} | {status} | Destino: {destino}"
+            info1 = f"ID {carro.id} | {carro.tipo} | {status} | Próximo nó: {destino}"
             info2 = energia
 
             screen.blit(font.render(info1, True, BLACK), (SIM_WIDTH + 10, y_offset))
