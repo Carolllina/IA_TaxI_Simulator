@@ -10,9 +10,13 @@ from Carro import Carro
 # Configurações da tela
 # ------------------------------
 SCREEN_WIDTH, SCREEN_HEIGHT = 1800, 1100
+SIDEBAR_WIDTH = 400
+SIM_WIDTH = SCREEN_WIDTH - SIDEBAR_WIDTH
+
 NODE_RADIUS = 20
 FPS = 10
 VELOCIDADE_CARRO = 5  # pixels por frame
+SCROLL_SPEED = 20
 
 # Cores
 WHITE = (255, 255, 255)
@@ -21,15 +25,16 @@ BLUE = (50, 100, 255)
 GREEN = (0, 200, 0)
 RED = (255, 50, 50)
 GOLD = (255, 215, 0)
-GRAY = (200, 200, 200)
+GRAY = (237, 237, 237)
 
-# Inicializar Pygame
-pygame.init()
-screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
-pygame.display.set_caption("Simulação de Táxis")
-clock = pygame.time.Clock()
-font = pygame.font.SysFont(None, 20)
 
+def init_pygame():
+    pygame.init()
+    screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+    pygame.display.set_caption("Simulação de Táxis")
+    clock = pygame.time.Clock()
+    font = pygame.font.SysFont(None, 20)
+    return screen, clock, font
 
 
 def criar_estado(grafo):
@@ -99,7 +104,6 @@ def atualizar_visual_carro(carro, pos, grafo):
 
 
 
-# ------------------------------
 def carregar_carros(caminho="carros.json"):
     with open(caminho, "r", encoding="utf-8") as f:
         data = json.load(f)
@@ -144,7 +148,7 @@ def gerar_posicoes_geo(grafo):
     margin = 50
 
     # Create scale factors
-    scale_x = ((SCREEN_WIDTH - 2 * margin) / (max_lon - min_lon))
+    scale_x = ((SIM_WIDTH - 2 * margin) / (max_lon - min_lon))
     scale_y = ((SCREEN_HEIGHT - 2 * margin) / (max_lat - min_lat))
 
     # Slight correction so map is proportionally correct
@@ -162,10 +166,8 @@ def gerar_posicoes_geo(grafo):
 
 
 
-# ------------------------------
-# Simulação principal
-# ------------------------------
 def simular(grafo):
+    screen, clock, font = init_pygame()
     tempo_logico = 0.0
 
     pos = gerar_posicoes_geo(grafo)
@@ -203,6 +205,11 @@ def simular(grafo):
 
     barra_pos = (tempo_multiplier - tempo_min) / (tempo_max - tempo_min)
     arrastando = False
+    algoritmo_selecionado = "A*"
+    algoritmos = ["A*", "Dijkstra", "Greedy"]
+    dropdown_aberto = False
+    scroll_offset = 0
+
 
     while running:
         screen.fill(WHITE)
@@ -217,6 +224,22 @@ def simular(grafo):
 
                 if indicador_rect.collidepoint(mx, my):
                     arrastando = True
+                    
+                # Clique no dropdown principal
+                if dropdown_rect.collidepoint(mx, my):
+                    dropdown_aberto = not dropdown_aberto
+
+                # Clique nas opções
+                elif dropdown_aberto:
+                    for i, r in enumerate(opcao_rects):
+                        if r.collidepoint(mx, my):
+                            algoritmo_selecionado = algoritmos[i]
+                            dropdown_aberto = False
+                            print("Algoritmo selecionado:", algoritmo_selecionado)
+                            break
+                else:
+                    dropdown_aberto = False
+
 
             elif event.type == pygame.MOUSEBUTTONUP:
                 arrastando = False
@@ -230,12 +253,19 @@ def simular(grafo):
                 passos = round(barra_pos * ((tempo_max - tempo_min) / 0.1))
                 tempo_multiplier = tempo_min + passos * 0.1
                 barra_pos = (tempo_multiplier - tempo_min) / (tempo_max - tempo_min)
+            
+            elif event.type == pygame.MOUSEWHEEL:
+                mx, my = pygame.mouse.get_pos()
+                if mx >= SIM_WIDTH:
+                    scroll_offset += event.y * SCROLL_SPEED
+
+
 
         acumulador = getattr(simular, "acumulador", 0.0)
         acumulador += tempo_multiplier
 
         while acumulador >= 1.0:
-            estado.atualizaEstado()   # 1 segundo lógico
+            estado.atualizaEstado(algoritmo_selecionado)   # 1 segundo lógico
             acumulador -= 1.0
             tempo_logico += 1  
 
@@ -264,7 +294,7 @@ def simular(grafo):
             pedido = getattr(carro, "ultimoPedido", None)
 
             if hasattr(carro,"estadoPedidoVisual") and carro.estadoPedidoVisual == "entregue" :
-                if tempo_logico - carro.tempoEntrega >= 20:  # 3 segundos
+                if tempo_logico - carro.tempoEntrega >= 20:  # 20 segundos logicos
                     carro.estadoPedidoVisual = None
                     carro.tempoEntrega = None
                     carro.pedidoVisual = None  # agora remove a pessoa
@@ -276,8 +306,6 @@ def simular(grafo):
                 print(str(carro.id) + " entregue")
 
                 
-
-
      
         # Draw edges
         for nodo in grafo.m_graph.keys():
@@ -309,7 +337,7 @@ def simular(grafo):
             if not pedido:
                 continue
 
-                    # Desenhar pessoas
+            # Desenhar pessoas
             if carro.estadoPedidoVisual in ["espera", "pickup"]:
                 x, y = pos[pedido.origem]
             elif carro.estadoPedidoVisual == "entregue":
@@ -325,8 +353,70 @@ def simular(grafo):
 
             screen.blit(img, img.get_rect(center=(x, y - 30)))
 
+        
+        # Sidebar background
+        pygame.draw.rect(screen, GRAY, (SIM_WIDTH, 0, SIDEBAR_WIDTH, SCREEN_HEIGHT))
+        
+        dropdown_rect = pygame.Rect(SIM_WIDTH + 20, 20, SIDEBAR_WIDTH - 40, 30)
+
+        opcao_rects = []
+        for i, _ in enumerate(algoritmos):
+            r = pygame.Rect(
+                SIM_WIDTH + 20,
+                20 + (i + 1) * 30,
+                SIDEBAR_WIDTH - 40,
+                30
+            )
+            opcao_rects.append(r)
+
+        scroll_offset = min(0, scroll_offset)
+        scroll_offset = max(-800, scroll_offset)  
+        
+        
+        # Listagem de carros
+        y_offset = 140 + scroll_offset
+        line_height = 25
+
+        for carro in estado.carrosOcupados + estado.carrosLivres:
+            status = "Ocupado" if carro.percurso else "Livre"
+            destino = carro.percurso[0] if carro.percurso else carro.nodoAtual
+
+            percent = (carro.distanciaRestante / carro.distanciaMaxima) * 100
+
+            if carro.tipo.lower() == "elétrico":
+                energia = f"Bateria: {carro.distanciaRestante:.1f}/{carro.distanciaMaxima:.1f} km ({percent:.0f}%)"
+            else:
+                energia = f"Combustível: {carro.distanciaRestante:.1f}/{carro.distanciaMaxima:.1f} km ({percent:.0f}%)"
+
+            info1 = f"ID {carro.id} | {carro.tipo} | {status} | Destino: {destino}"
+            info2 = energia
+
+            screen.blit(font.render(info1, True, BLACK), (SIM_WIDTH + 10, y_offset))
+            y_offset += line_height
+
+            screen.blit(font.render(info2, True, BLACK), (SIM_WIDTH + 20, y_offset))
+            y_offset += line_height + 5
 
 
+        # Dropdown principal
+        pygame.draw.rect(screen, WHITE, dropdown_rect)
+        pygame.draw.rect(screen, BLACK, dropdown_rect, 2)
+
+        screen.blit(
+            font.render(algoritmo_selecionado, True, BLACK),
+            (dropdown_rect.x + 5, dropdown_rect.y + 5)
+        )
+
+        # Opções
+        if dropdown_aberto:
+            for i, r in enumerate(opcao_rects):
+                pygame.draw.rect(screen, WHITE, r)
+                pygame.draw.rect(screen, BLACK, r, 1)
+
+                screen.blit(
+                    font.render(algoritmos[i], True, BLACK),
+                    (r.x + 5, r.y + 5)
+                )
 
 
         #Draw barra do tempo

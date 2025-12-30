@@ -166,6 +166,7 @@ class Graph:
     
 
     def procura_aStar(self, start, end, benchmark=False):
+        print("A usar o aStar")
         openSet = set([start])
         closedSet = set()
 
@@ -231,6 +232,7 @@ class Graph:
     
 
     def procura_Dijkstra(self, start, end, benchmark=False):
+        print("A usar o Dijkstra")
         dist = {node: float('inf') for node in self.m_graph.keys()}
         parent = {node: None for node in self.m_graph.keys()}
         dist[start] = 0
@@ -275,6 +277,7 @@ class Graph:
         # que ainda não foram todos visitados, começa com o  start
         # closed_list é uma lista de nodos visitados
         # e todos os seus vizinhos também já o foram
+        print("A usar o greedy")
         open_list = set([start])
         closed_list = set([])
         expandedCount = 0

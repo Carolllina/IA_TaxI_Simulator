@@ -12,13 +12,13 @@ class Abastecimento:
         resultado = g.procura_aStar(origem, destino)
         return resultado[1]
 
-    def posto_mais_proximo(self, g: Graph, posicao_atual) -> tuple[str, float]:
+    def posto_mais_proximo(self, g: Graph, posicao_atual, algoritmoProcura) -> tuple[str, float]:
         
         melhor_posto = None
         menor_dist = float("inf")
 
         for p in self.postos:
-            d = g.procura_aStar(posicao_atual, p)
+            d = algoritmoProcura(posicao_atual, p)
             if d[1] < menor_dist:
                 menor_dist = d[1]
                 melhor_posto = p
@@ -28,19 +28,19 @@ class Abastecimento:
     
     #VERIFICA SE ELE TEM GASOLINA SUFICIENTE PARA:
         #DISTANCIA TAXI AO CLIENTE + CLIENTE AO DESTINO + POSTO MAIS PROXIMO DE ONDE DEIXOU O CLIENTE + UM COEFICIENTE PARA PREVENIR
-    def carro_gasolina_suficiente_viagem_posto(self, g:Graph, carro:Carro, distanciaCarroaoCliente:float, distanciaClienteOrigemDestino:float, destinoCliente:str) -> bool:
+    def carro_gasolina_suficiente_viagem_posto(self, g:Graph, carro:Carro, distanciaCarroaoCliente:float, distanciaClienteOrigemDestino:float, destinoCliente:str,algoritmoProcura) -> bool:
         #distância até AO CLIENTE
         #distancia até ao posto de gasolina desde onde ele deixou o cliente (destino do cliente)
-        posto, d_posto, caminho = self.posto_mais_proximo(g, destinoCliente)
+        posto, d_posto, caminho = self.posto_mais_proximo(g, destinoCliente, algoritmoProcura)
 
         if carro.distanciaRestante >= distanciaClienteOrigemDestino + distanciaCarroaoCliente + d_posto + 30:
             return True
         else:
             return False
         
-    def carro_gasolina_insuficiente_viagem (self, g:Graph, carro:Carro, distanciaCarroaoCliente:float, distanciaClienteOrigemDestino:float, destinoCliente:str) -> bool:
+    def carro_gasolina_insuficiente_viagem (self, g:Graph, carro:Carro, distanciaCarroaoCliente:float, distanciaClienteOrigemDestino:float, destinoCliente:str,algoritmoProcura) -> bool:
         #distancia até ao posto de gasolina
-        posto, d_posto, caminho = self.posto_mais_proximo(g, destinoCliente)
+        posto, d_posto, caminho = self.posto_mais_proximo(g, destinoCliente, algoritmoProcura)
 
 
         distancia_total = distanciaClienteOrigemDestino + distanciaCarroaoCliente + d_posto + 30
@@ -51,8 +51,8 @@ class Abastecimento:
             return False
 
 
-    def carro_gasolina_insuficiente_continuar_apos_viagem (self, g:Graph, carro:Carro, distanciaCarroaoCliente:float, distanciaClienteOrigemDestino:float, destinoCliente:str) -> bool:
-        posto, d_posto, caminho = self.posto_mais_proximo(g, destinoCliente)
+    def carro_gasolina_insuficiente_continuar_apos_viagem (self, g:Graph, carro:Carro, distanciaCarroaoCliente:float, distanciaClienteOrigemDestino:float, destinoCliente:str,algoritmoProcura) -> bool:
+        posto, d_posto, caminho = self.posto_mais_proximo(g, destinoCliente, algoritmoProcura)
 
         distancia_total = distanciaClienteOrigemDestino + distanciaCarroaoCliente + d_posto + 30
         distancia_restante_apos_viagem = carro.distanciaRestante - distancia_total
@@ -64,13 +64,13 @@ class Abastecimento:
             return False
 
     #Deve ser preciso alterar, mas acho que é isto
-    def abastecer_se_preciso(self, g: Graph, carro: Carro):
+    def abastecer_se_preciso(self, g: Graph, carro: Carro,algoritmoProcura):
 
         #distancia até ao posto de gasolina
         if carro.percurso == []:
-            posto, d_posto, caminho = self.posto_mais_proximo(g, carro.nodoAtual)
+            posto, d_posto, caminho = self.posto_mais_proximo(g, carro, algoritmoProcura.nodoAtual)
         else:
-            posto, d_posto, caminho = self.posto_mais_proximo(g, carro.percurso[-1])
+            posto, d_posto, caminho = self.posto_mais_proximo(g, carro, algoritmoProcura.percurso[-1])
             
 
         # Não consegue nem chegar ao posto? (improvável)
