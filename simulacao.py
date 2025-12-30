@@ -281,11 +281,11 @@ def simular(grafo):
                 carro.tempoEntrega = None
                 carro.pedidoVisual = pedido  # mantém referência separada
     
-                print(str(carro.id) + " nao tem")
+                #print(str(carro.id) + " nao tem")
             # Pickup
             if carro.estadoPedidoVisual == "espera" and carro.nodoAtual == pedido.origem:
                 carro.estadoPedidoVisual = "em_viagem"
-                print(str(carro.id) + " em viagem")
+                #print(str(carro.id) + " em viagem")
 
 
 
@@ -298,12 +298,12 @@ def simular(grafo):
                     carro.estadoPedidoVisual = None
                     carro.tempoEntrega = None
                     carro.pedidoVisual = None  # agora remove a pessoa
-                    print(str(carro.id) + " sai")
+                    #print(str(carro.id) + " sai")
 
             elif hasattr(carro,"estadoPedidoVisual")  and carro.estadoPedidoVisual == "em_viagem" and carro.nodoAtual == pedido.destino:
                 carro.estadoPedidoVisual = "entregue"
                 carro.tempoEntrega = tempo_logico
-                print(str(carro.id) + " entregue")
+                #print(str(carro.id) + " entregue")
 
                 
      
