@@ -40,8 +40,8 @@ class Graph:
                 listaA += f"{nodo} -> {edge.adjacente} dist:{edge.distancia} vel:{edge.velocidade}\n"
         return listaA
     
-    def getRandomEdge(self,possivelCongestionamento):
-        indice = possivelCongestionamento % len(self.m_nodes)
+    def getRandomEdge(self):
+        indice = randint(0,len(self.m_nodes)-1)
         nodo = self.m_nodes[indice]
         nome = nodo.getName()
         # lista de arestas

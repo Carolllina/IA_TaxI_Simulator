@@ -103,14 +103,17 @@ class Estado:
             pedido = Pedido().pedidoRandom(self.nomesNodos, tempo)
             self.acrescentaPedido(pedido)
             possivelCongestionamento = random.randint(1,25)
+            print(possivelCongestionamento)
             # Remover congestionamento 16%
+            print(len(Edge.modifiedEdges))
+            print(Edge.modifiedEdges)
             if len(Edge.modifiedEdges) != 0:
-                if possivelCongestionamento > 20 and possivelCongestionamento < 25:  
+                if possivelCongestionamento > 20 and possivelCongestionamento < 25:
                     edge, origem, indexEdge = Edge.modifiedEdges.pop(random.randint(0, len(Edge.modifiedEdges)-1))
                     self.grafo.m_graph[origem][indexEdge].cancelarCongestionamento(origem,indexEdge,self.gOriginal)
             # Gerar congestionamento 4%
             if possivelCongestionamento == 25:
-                (edge,nome,edgeIndex) = self.grafo.getRandomEdge(possivelCongestionamento)
+                (edge,nome,edgeIndex) = self.grafo.getRandomEdge()
                 # reduzir velocidade
                 edge.congestionarEdge(nome,edgeIndex)
             self.timer = random.randint(45,120) # cria 1 pedido a cada 45segundos~2minutos
