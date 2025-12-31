@@ -47,9 +47,9 @@ class Estado:
         return out
 
     #Atualiza todos os carros que se tem, considerando um dado periodo de tempo
-    def atualizaTodosCarros(self, periodo : int):
+    def atualizaTodosCarros(self, periodo : int, algoritmo):
         for carro in self.carrosOcupados :
-            carro.atualizarCarro(self.grafo, self.carrosLivres, self.carrosOcupados ,periodo)
+            carro.atualizarCarro(self.grafo, self.carrosLivres, self.carrosOcupados ,periodo,algoritmo)
     
     #Acrescenta um pedido à lista a que pertence, dependendo da prioridade
     def acrescentaPedido(self, pedido : Pedido):
@@ -146,7 +146,7 @@ class Estado:
         self.tempo += periodo
         self.timer -= periodo
         self.atualizaPedidos(periodo, self.tempo,algoritmo)
-        self.atualizaTodosCarros(periodo)
+        self.atualizaTodosCarros(periodo,algoritmo)
         #print(self.timer)
         
 

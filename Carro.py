@@ -123,7 +123,7 @@ class Carro:
         lista.insert(idx, self)
 
     #Atualiza o carro, consuante ele se move ao longo do tempo
-    def atualizarCarro (self, g : Graph, livres : list, ocupados : list, seg : int):
+    def atualizarCarro (self, g : Graph, livres : list, ocupados : list, seg : int, algoritmo):
         #Atualizar um carro que esteja na bomba a encher o tanque/bateria
         if self.reabastecer != 0 and self.percurso == []:
             self.reabastecer -= seg #Diminuir o tempo que se demora a reabastecer
@@ -177,7 +177,7 @@ class Carro:
                 else:
                     aresta = g.get_edge(self.nodoAtual,self.percurso[0])
                     if aresta.contingencia:
-                        (novoCaminho,_,_) = g.procura_aStar(self.nodoAtual,self.percurso[-1])
+                        (novoCaminho,_,_) = algoritmo(self.nodoAtual,self.percurso[-1])
                         # print(novoCaminho)
                         if(len(novoCaminho) > 1):
                             self.percurso = novoCaminho[1:]
