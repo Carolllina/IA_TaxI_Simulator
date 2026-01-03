@@ -1,16 +1,15 @@
 import pygame
-import math
 import json
-import random
 from Graph import Graph
 from Pedidos import Pedido
 from Estado import Estado
 from Carro import Carro
+
 # ------------------------------
 # Configurações da tela
 # ------------------------------
-SCREEN_WIDTH, SCREEN_HEIGHT = 1800, 1100
-SIDEBAR_WIDTH = 400
+SCREEN_WIDTH, SCREEN_HEIGHT = 1900, 1100
+SIDEBAR_WIDTH = 500
 SIM_WIDTH = SCREEN_WIDTH - SIDEBAR_WIDTH
 
 NODE_RADIUS = 20
@@ -21,7 +20,7 @@ SCROLL_SPEED = 20
 # Cores
 WHITE = (255, 255, 255)
 BLACK = (0, 0, 0)
-BLUE = (50, 100, 255)
+BLUE = (141, 198, 255)
 GREEN = (0, 200, 0)
 RED = (255, 50, 50)
 GOLD = (255, 215, 0)
@@ -57,13 +56,14 @@ def inicializar_posicoes_carros(estado, pos):
     for carro in estado.carrosLivres + estado.carrosOcupados:
         carro.x, carro.y = pos[carro.nodoAtual]
 
+
 def atualizar_visual_carro(carro, pos, grafo):
-    """
-    Calcula x,y exclusivamente a partir de:
-    - nodoAtual
-    - percurso
-    - distanciaAteProximoNodo
-    """
+    
+    # Calcula x,y  a partir de:
+    # - nodoAtual
+    # - percurso
+    # - distanciaAteProximoNodo
+    
 
     # Se o carro está parado num nodo
     if not carro.percurso or carro.distanciaAteProximoNodo == 0:
@@ -121,10 +121,7 @@ def carregar_carros(caminho="carros.json"):
             percurso=c["percurso"],
             distanciaAteProximoNodo=c["distanciaAteProximoNodo"]
         )
-
-        # -----------------------------
-        # VISUAL-ONLY ATTRIBUTES (Pygame)
-        # -----------------------------
+        # Atributos para a parte visual
         carro.x = 0.0
         carro.y = 0.0
         carro.velocidadeAtual = 0.0
@@ -137,26 +134,22 @@ def carregar_carros(caminho="carros.json"):
 def gerar_posicoes_geo(grafo):
     nodes = grafo.getNodes()
 
-    # Extract lat/lon
     lats = [float(n.getLat()) for n in nodes]
     lons = [float(n.getLon()) for n in nodes]
 
     min_lat, max_lat = min(lats), max(lats)
     min_lon, max_lon = min(lons), max(lons)
 
-    # Padding so nodes do not stick to borders
     margin = 50
 
-    # Create scale factors
     scale_x = ((SIM_WIDTH - 2 * margin) / (max_lon - min_lon))
     scale_y = ((SCREEN_HEIGHT - 2 * margin) / (max_lat - min_lat))
 
-    # Slight correction so map is proportionally correct
     scale = min(scale_x, scale_y)
 
     pos = {}
+    #Converter a longitude e latitude  em coordenadas x e y
     for node in nodes:
-        # Convert lat/lon → screen
         x = margin + (node.getLon() - min_lon) * scale
         y = SCREEN_HEIGHT - 5 * margin - (node.getLat() - min_lat) * scale
         pos[node.getName()] = (int(x), int(y))
@@ -242,7 +235,7 @@ def simular(grafo):
     estado = criar_estado(grafo)
     inicializar_posicoes_carros(estado, pos)
 
-    # Load images ONCE
+    # Load das imagens 
     carro_eletrico_img = pygame.transform.scale(
         pygame.image.load("carro_eletrico.png").convert_alpha(), (70, 70)
     )
@@ -341,7 +334,7 @@ def simular(grafo):
         simular.acumulador = acumulador
 
      
-        # Draw edges
+        # Arestas
         for nodo in grafo.m_graph.keys():
             for edge in grafo.m_graph[nodo]:
                 if edge.velocidade <= 20:
@@ -352,12 +345,12 @@ def simular(grafo):
                     cor = GREEN
                 pygame.draw.line(screen, cor, pos[nodo], pos[edge.adjacente], 6)
 
-        # Draw nodes
+        # Nodos
         for nodo, (x, y) in pos.items():
             pygame.draw.circle(screen, BLUE, (x, y), NODE_RADIUS)
-            screen.blit(font.render(nodo, True, BLACK), (x - 15, y + 25))
+            screen.blit(font.render(nodo, True, BLACK), (x -45, y - 10))
       
-        # Update & draw cars
+        # Carros
         for carro in estado.carrosOcupados:
             if carro.percurso:
                 atualizar_visual_carro(carro, pos, grafo)
@@ -366,7 +359,7 @@ def simular(grafo):
             screen.blit(img, rect)
 
 
-
+        
         imagens_pessoas = {
             "normal": img_normal,
             "urgente": img_urgente,
@@ -377,7 +370,7 @@ def simular(grafo):
 
 
         
-        # Sidebar background
+        # Sidebar :
         pygame.draw.rect(screen, GRAY, (SIM_WIDTH, 0, SIDEBAR_WIDTH, SCREEN_HEIGHT))
         
         dropdown_rect = pygame.Rect(SIM_WIDTH + 20, 20, SIDEBAR_WIDTH - 40, 30)
@@ -442,7 +435,7 @@ def simular(grafo):
                 )
 
 
-        #Draw barra do tempo
+        # Barra do tempo:
         pygame.draw.rect(
                 screen,
                 (180, 180, 180),

@@ -6,7 +6,7 @@
     { "id": "4", "nome": "Estação de Comboios", "tipo": "local","lat": 41.549984, "lon": -8.410736 },
     { "id": "5", "nome": "Universidade do Minho", "tipo": "local", "lat": 41.55490, "lon": -8.403000 },
     { "id": "6", "nome": "Braga Parque", "tipo": "local", "lat": 41.55490, "lon": -8.40500 },
-    { "id": "7", "nome": "Bom Jesus", "tipo": "local", "lat": 41.55600, "lon": -8.40100 },   
+    { "id": "7", "nome": "Bom Jesus", "tipo": "local", "lat": 41.55600, "lon": -8.40200 },   
     { "id": "8", "nome": "Theatro Circo", "tipo": "local", "lat": 41.551734, "lon": -8.414698 },
     { "id": "9", "nome": "Parque da Ponte", "tipo": "local", "lat": 41.552040, "lon": -8.405353 },
     { "id": "10", "nome": "Forum Braga", "tipo": "local", "lat": 41.551987, "lon": -8.403187 },
@@ -15,7 +15,7 @@
     { "id": "13", "nome": "Posto Galp Avenida", "tipo": "posto_gasolina",  "lat": 41.551220, "lon": -8.416604 },
     { "id": "14", "nome": "Posto Repsol Variante", "tipo": "posto_gasolina",  "lat": 41.551598, "lon": -8.407493 },
     { "id": "15", "nome": "Parque de Estacionamento Central", "tipo": "estacionamento",  "lat": 41.553409, "lon": -8.416841 },
-    { "id": "16", "nome": "Parque do Braga Parque", "tipo": "estacionamento", "lat": 41.55495, "lon": -8.40600 }
+    { "id": "16", "nome": "Parque do Braga Parque", "tipo": "estacionamento", "lat": 41.55550, "lon": -8.40600 }
   ],
   
   "edges": [
