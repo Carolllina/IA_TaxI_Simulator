@@ -183,7 +183,7 @@ def atualizar_estado_visual_pedidos(estado, tempo_logico):
 
         elif (
             carro.estadoVisual == "em_viagem"
-            and carro.nodoAtual == pedido.destino
+            and carro.nodoAtual == pedido.destino or (carro.percurso[0]==pedido.destino and carro.distanciaAteProximoNodo<0.01)
         ):
             carro.estadoVisual = "entregue"
             carro.tempoEntregaVisual = tempo_logico
