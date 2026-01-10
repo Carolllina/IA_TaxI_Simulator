@@ -8,6 +8,7 @@ import random
 import time
 from edge import Edge
 
+
 class Estado:
 
     #Construtor parametrizado de um Estado, ele recebe o grafo e a lista dos carros
@@ -26,9 +27,24 @@ class Estado:
         self.abastecimento = Abastecimento(postos)
         self.tempo = int(time.time())
         self.algoritmos = {
-            "A*": self.grafo.procura_aStar,
-            "Dijkstra": self.grafo.procura_Dijkstra,
-            "Greedy": self.grafo.greedy
+            "A*": {
+                "func": self.grafo.procura_aStar,
+                "somatorio": 0.0,
+                "contador": 0,
+                "media": 0.0
+            },
+            "Dijkstra": {
+                "func": self.grafo.procura_Dijkstra,
+                "somatorio": 0.0,
+                "contador": 0,
+                "media": 0.0
+            },
+            "Greedy": {
+                "func": self.grafo.greedy,
+                "somatorio": 0.0,
+                "contador": 0,
+                "media": 0.0
+            }
         }
 
     
@@ -127,7 +143,18 @@ class Estado:
         #tenta satisfazer os pedidos por ordem (1º urgentes, depois premium e por fim normais)
         for pedido in self.pedidosUrgentes + self.pedidosPremium + self.pedidosNormais:
             if self.carrosLivres != []:#Ainda há carros disponíveis
-                if self.escolherCarro(pedido,algoritmoProcura=algoritmo_selecionado):#True => pedido aceite
+                algFunction = algoritmo_selecionado["func"]
+                start = time.perf_counter()
+                carroEscolhido = self.escolherCarro(
+                    pedido,
+                    algFunction
+                )
+                end = time.perf_counter()
+                tempoResposta = end - start
+                algoritmo_selecionado["somatorio"] += tempoResposta
+                algoritmo_selecionado["contador"] += 1
+                algoritmo_selecionado["media"] = algoritmo_selecionado["somatorio"] / algoritmo_selecionado["contador"]
+                if carroEscolhido:#True => pedido aceite
                     self.removePedido(pedido)
                     self.pedidosRealizados += 1
                     #break
@@ -137,16 +164,16 @@ class Estado:
             
 
     #Atualiza o estado completo, tanto o timer entre pedidos, como as listas de pedidos e os carros
-    def atualizaEstado(self,algoritmo_selecionado):
-        algoritmo = self.algoritmos.get(algoritmo_selecionado)
+    def atualizaEstado(self,algoritmo_selecionado_string):
+        algoritmo = self.algoritmos.get(algoritmo_selecionado_string)
         if algoritmo is None:
-            algoritmo = self.grafo.procura_aStar
+            algoritmo = self.algoritmos["A*"]
             
         periodo = 1#Periodo de tempo entre cada atualização, 1 = 1seg
         self.tempo += periodo
         self.timer -= periodo
-        self.atualizaPedidos(periodo, self.tempo,algoritmo)
-        self.atualizaTodosCarros(periodo,algoritmo)
+        self.atualizaPedidos(periodo, self.tempo, algoritmo)
+        self.atualizaTodosCarros(periodo,algoritmo["func"])
         #print(self.timer)
         
 
@@ -154,12 +181,9 @@ class Estado:
     #Escolhe o melhor carro para satisfazer um dado pedido, 
     #atualizando-lhe informações como o percurso a fazer e distância do próximo nó
     def escolherCarro (self, pedido : Pedido, algoritmoProcura) -> bool:
-
         custos:list[(float)] = list()
         melhorCaminho:list[list[(str)]] = list()  
         distanciaCarroCliente: list[(float)] = list()
-
-
         #Atualização dos custos, considerando apenas o caminho do cliente
         inicio = pedido.origem 
         fim = pedido.destino
@@ -172,10 +196,8 @@ class Estado:
 
         #print(custos)
 
-
         #Adição do custo do caminho entre a posição inicial do carro e a do cliente
         fim = inicio
-
 
         for carro in self.carrosLivres:
 
