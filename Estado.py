@@ -340,3 +340,9 @@ class Estado:
             return 0.0
         return (len(self.carrosOcupados) / totalCarros) * 100
 
+    #Calcula a as as emissoes de todos os carros
+    def getEmissoesTotais(self) -> int:
+        total = 0.0
+        for carro in self.carrosLivres + self.carrosOcupados:
+            total += carro.taxaCOatual
+        return int(total)
