@@ -64,13 +64,13 @@ class Abastecimento:
             return False
 
     #Deve ser preciso alterar, mas acho que é isto
-    def abastecer_se_preciso(self, g: Graph, carro: Carro,algoritmoProcura):
+    def abastecer_carro(self, g: Graph, carro: Carro,algoritmoProcura):
 
         #distancia até ao posto de gasolina
         if carro.percurso == []:
-            posto, d_posto, caminho = self.posto_mais_proximo(g, carro, algoritmoProcura.nodoAtual)
+            posto, d_posto, caminho = self.posto_mais_proximo(g, carro.nodoAtual, algoritmoProcura)
         else:
-            posto, d_posto, caminho = self.posto_mais_proximo(g, carro, algoritmoProcura.percurso[-1])
+            posto, d_posto, caminho = self.posto_mais_proximo(g, carro.percurso[-1], algoritmoProcura)
             
 
         # Não consegue nem chegar ao posto? (improvável)
@@ -84,7 +84,7 @@ class Abastecimento:
         carro.recebePercurso(caminho, g)
         carro.alteraReabastecer()
         print("O carro "+str(carro.id)+" deve ter tido o seu 'reabastecer' alterado")
-
+        return d_posto
         #A FUNCAO QUE CHAMA TEM DE FAZER ISTO
         # self.carrosOcupados.insert(carro.id, carro)
         # self.carrosLivres.pop(indiceCarro)

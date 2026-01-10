@@ -20,7 +20,7 @@ class Carro:
         self.tempoEmMovimento = 0
         self.reabastecer = 0 #Se está a ir para um posto de gasolina (0->não está; x->está e quando chegar vai esperar x segundos lá)
         self.ultimoPedido : Pedido = None #Para debugging
-        self.emissaoCO = emissaoCO #taxa de CO2 de um veiculo
+        self.emissaoCO = emissaoCO #emissao de CO2 de um veiculo
         self.emissaoCOatual = 0.0
 
     @classmethod
@@ -152,7 +152,7 @@ class Carro:
             self.distanciaAteProximoNodo -= movimento
             self.distanciaPercorridaTotal += movimento
             self.tempoEmMovimento += seg
-            self.emiisaoCOatual += movimento * self.taxaCO
+            self.emissaoCOatual += movimento * self.emissaoCO
 
             #Caso o carro tenha chegado ao nó seguinte
             if self.distanciaAteProximoNodo <= 0:
@@ -160,7 +160,7 @@ class Carro:
                 self.distanciaRestante += excesso
                 self.nodoAtual = self.percurso[0]
                 self.distanciaAteProximoNodo = 0
-                self.emissaoCOatual -= excesso * self.taxaCO
+                self.emissaoCOatual -= excesso * self.emissaoCO
                 
                 #Verificar se este nó era o destino do pedido(e ignorar este caso se o ultimoPedido for None)
                 if self.ultimoPedido != None and (self.percurso[0] == self.ultimoPedido.destino):

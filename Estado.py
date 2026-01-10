@@ -12,9 +12,8 @@ from edge import Edge
 class Estado:
 
     #Construtor parametrizado de um Estado, ele recebe o grafo e a lista dos carros
-    def __init__(self, g : Graph, gOriginal: Graph, carros : list[Carro], pedidos : list[Pedido], nomes : list[str], postos : list[str]):
+    def __init__(self, g : Graph, carros : list[Carro], pedidos : list[Pedido], nomes : list[str], postos : list[str]):
         self.grafo = g
-        self.gOriginal = gOriginal
         self.carrosLivres = [c for c in carros if c.percurso == [] and c.distanciaAteProximoNodo == 0]
         self.carrosOcupados = [c for c in carros if c.percurso != [] or c.distanciaAteProximoNodo != 0]
         self.timer = 0
@@ -46,6 +45,7 @@ class Estado:
                 "media": 0.0
             }
         }
+        self.kmPercorridosSemPassageiros = 0
     
     #Converte o estado para string de forma extremamente básica, só usando os métodos __str__ daqueles que contém
     def __str__(self):
@@ -164,7 +164,7 @@ class Estado:
             
 
     #Atualiza o estado completo, tanto o timer entre pedidos, como as listas de pedidos e os carros
-    def atualizaEstado(self,algoritmo_selecionado_string):
+    def atualizaEstado(self,algoritmo_selecionado_string="A*"):
         algoritmo = self.algoritmos.get(algoritmo_selecionado_string)
         if algoritmo is None:
             algoritmo = self.algoritmos["A*"]
@@ -188,11 +188,13 @@ class Estado:
         inicio = pedido.origem 
         fim = pedido.destino
         (caminho, distancia, tempo) = algoritmoProcura(inicio, fim)
+        distanciasCarroAteCliente = list()
         #print((caminho,distancia,tempo))
         for carro in self.carrosLivres:
             custos.append(tempo)
             melhorCaminho.append(caminho)
-            distanciaCarroCliente.append(distancia)                 
+            distanciaCarroCliente.append(distancia)     
+            distanciasCarroAteCliente.append(distancia)            
 
         #print(custos)
 
@@ -209,7 +211,6 @@ class Estado:
                 
                 inicio:str = carro.nodoAtual
                 (caminho, distanciaCarroAteCliente, custoCarroCliente) = algoritmoProcura(inicio, fim)
-                
                 #Carro não é válido para atender o cliente se não chegar até ele a tempo
                 if custoCarroCliente > pedido.esperaMax - pedido.esperaAtual:
                     custos[indice] = sys.maxsize
@@ -219,7 +220,7 @@ class Estado:
                     if caminho[0] != melhorCaminho[indice][0] and len(melhorCaminho[indice]) > 1:#Ter em causa o caso do carro começar já no nodo do cliente
                         melhorCaminho[indice] = caminho + melhorCaminho[indice][1:]
                     
-                    #Momento da atualização do custo consuante os lugares utilizados vs disponíveis
+                    #Momento da atualização do custo consoante os lugares utilizados vs disponíveis
                     #TO DO
                     pesoLugaresUtilizados : float = 1
                     pesoDemora : float = 1
@@ -233,13 +234,15 @@ class Estado:
                             pesoPoucaAutonomia += carro.poucaAutonomiaRestante()
                             if pedido.carro == 'Combustão' and carro.tipo == 'Elétrico':
                                     pesoEletrico += 0.25
-                        case "premium": #importa-se apenas a % de gasolina/bateeria do carro ...?
+                        case "premium": #importa-se apenas a % de gasolina/bateria do carro ...?
                             pesoDemora = 1 + custoCarroCliente/pedido.esperaMax * 0.2
                             pesoLugaresUtilizados = 1.2 - pedido.numPassageiros/carro.lugares *0.2
 
                         #caso seja urgente não é afetado por nada, só importa ser o carro que entrega o cliente mais depressa
 
                     custos[indice] += round(pesoLugaresUtilizados * pesoDemora * pesoPoucaAutonomia * pesoEletrico *custoCarroCliente, 4)
+                    distanciasCarroAteCliente[indice] = distanciaCarroAteCliente
+
             else:
                 #print ("carro inválido para o pedido (demasiado pequeno ou de tipo errado) ")
                 custos[indice] = sys.maxsize
@@ -273,12 +276,13 @@ class Estado:
                     break
             print("O id do segundo melhor carro é: " + str(carroSuplente) + " e este vai realizar o pedido")
             #Mandar a 1º escolha ir reabastecer
-            self.abastecimento.abastecer_se_preciso(self.grafo, carro,algoritmoProcura)
+            self.kmPercorridosSemPassageiros += self.abastecimento.abastecer_carro(self.grafo, carro,algoritmoProcura)
             carro.insereCarroPorID(self.carrosOcupados)
             self.carrosLivres.remove(carro)
 
             #mandar a 2º escolha fazer o caminho
             if carroSuplente != None:
+                self.kmPercorridosSemPassageiros += distanciasCarroAteCliente[indiceCarroSuplente]
                 carroSuplente.ultimoPedido = pedido
                 carroSuplente.recebePercurso(melhorCaminho[indiceCarroSuplente], self.grafo)
                 carroSuplente.insereCarroPorID(self.carrosOcupados)
@@ -287,11 +291,11 @@ class Estado:
                 return False
             
         #O carro tem gasolina suficiente para a viagem e até ao posto e + um pouco mas no fim vai atestar
-        elif(self.abastecimento.carro_gasolina_insuficiente_continuar_apos_viagem(self.grafo, carro, distanciaCarroCliente[indiceCarro], distancia, pedido.destino,algoritmoProcura)):
-            #Atualização da posição atual do carro (assume teletransporte lol, sem conceito de tempo)
+        elif(self.abastecimento.carro_gasolina_insuficiente_continuar_apos_viagem(self.grafo, carro, distanciaCarroCliente[indiceCarro], distancia, pedido.destino,algoritmoProcura)):            
+            self.kmPercorridosSemPassageiros += distanciasCarroAteCliente[indiceCarro]
             carro.ultimoPedido = pedido
             carro.recebePercurso(melhorCaminho[indiceCarro], self.grafo)
-            self.abastecimento.abastecer_se_preciso(self.grafo,carro,algoritmoProcura)
+            self.kmPercorridosSemPassageiros += self.abastecimento.abastecer_carro(self.grafo,carro,algoritmoProcura)
             carro.insereCarroPorID(self.carrosOcupados)
             self.carrosLivres.remove(carro)
             #print("O carro selecionado " + str(indiceCarro) + " realizará a viagem e irá reabastecer de seguida.")
@@ -299,11 +303,13 @@ class Estado:
         #O carro tem gasolina suficiente para realizar a viagem e continuar a trabalhar sem atestar
         else:
             #print("\n O carro escolhido tem gasolina suficiente para realizar a viagem sem precisar de abastecer no fim")
+            self.kmPercorridosSemPassageiros += distanciasCarroAteCliente[indiceCarro]
             carro.ultimoPedido = pedido
             carro.recebePercurso(melhorCaminho[indiceCarro], self.grafo)
             carro.insereCarroPorID(self.carrosOcupados)
             self.carrosLivres.remove(carro)
 
+        
         return True
 
 

@@ -62,7 +62,6 @@ def osmnx_to_graph(G, gTarget):
 
 
 def carregarGrafosSimulacao(g: Graph, grafo_json):
-
     id_para_nome = {n["id"]: n["nome"] for n in grafo_json["nodes"]}
     id_para_coord = {n["id"]: (n["lat"], n["lon"]) for n in grafo_json["nodes"]}
     num_velocidades = 0
@@ -96,7 +95,6 @@ def carregarGrafosSimulacao(g: Graph, grafo_json):
 
 def main():
     g = Graph()
-    gOriginal = Graph()
     gOSNX = Graph()
     
     loadOsnx = input("Pertende dar load do grafo realista(isto pode demorar algum tempo) y(Yes)/n(No): ")
@@ -113,12 +111,9 @@ def main():
     postos = [n["nome"] for n in grafo_json["nodes"] if n["tipo"] == "posto_gasolina"]
 
     carregarGrafosSimulacao(g,grafo_json)
-    gOriginal = copy.deepcopy(g)
 
 
-    carros:list[dict] = []
-    with open("carros.json", "r", encoding="utf-8") as f:
-        carros_json = json.load(f)
+
         
     carros: list[Carro] = []
     with open("carros.json", "r", encoding="utf-8") as f:
@@ -127,9 +122,9 @@ def main():
         carros.append(Carro.from_dict(carro_dict))
 
 
-    estado = Estado (g, gOriginal,carros,[], nomes, postos)
+    estado = Estado (g,carros,[], nomes, postos)
     #Para testar com um número diferente de carros
-    carros2:list[Carro] = [(Carro (0, "Elétrico", 500, 500, "Parque de Estacionamento Central", 4, [], 0)),
+    carros2:list[Carro] = [(Carro (0, "Elétrico", 500, 500, "Parque de Estacionamento Central", 4, [], 0,0.0)),
 #                           (Carro (1, "Combustão", 600, 600, "Parque do Braga Parque", 7, [], 0)),
  #                          (Carro (2, "Elétrico", 500, 500, "Parque do Braga Parque", 4, [], 0)),
   #                         (Carro (3, "Elétrico", 500, 500, "Parque de Estacionamento Central", 4, [], 0)),

@@ -44,7 +44,6 @@ def criar_estado(grafo):
 
     return Estado(
         g=grafo,
-        gOriginal=grafo,
         carros=carros,
         pedidos=pedidos,
         nomes=nomes,
@@ -119,7 +118,8 @@ def carregar_carros(caminho="carros.json"):
             nodoAtual=c["nodoAtual"],
             lugares=c["lugares"],
             percurso=c["percurso"],
-            distanciaAteProximoNodo=c["distanciaAteProximoNodo"]
+            distanciaAteProximoNodo=c["distanciaAteProximoNodo"],
+            emissaoCO=c["emissaoCO"]
         )
         # Atributos para a parte visual
         carro.x = 0.0
@@ -225,6 +225,37 @@ def desenhar_pessoas(screen, estado, pos, imagens):
         screen.blit(img, img.get_rect(center=(x, y - 30)))
 
 
+
+def desenharStats(screen, estado: Estado,font):
+    START_X = SIM_WIDTH + 20
+    START_Y = 60
+    COL_GAP = 12
+    ROW_HEIGHT = 20
+    NUM_COLS = 2
+    COL_WIDTH = (SIDEBAR_WIDTH - 40 - COL_GAP) // NUM_COLS
+    info_items = [
+        ("Pedidos perdidos", estado.pedidosPerdidos),
+        ("Ocupação da frota (%)", estado.getTaxaOcupacaoAtual()),
+        ("Km sem clientes", f"{estado.kmPercorridosSemPassageiros:.2f}"),
+        ("Emissões de CO2 (kg)", estado.getEmissoesTotais()),
+        ("Custo operacional total ($)", f"{estado.custoOperacional:.2f}")
+    ]
+
+    for nome, alg in estado.algoritmos.items():
+        if alg["contador"] > 0:
+            info_items.append(
+                (f"{nome} avg (ms)", f"{alg['media']*1000:.2f}")
+            )
+
+    for i, (label, value) in enumerate(info_items):
+        col = i % NUM_COLS
+        row = i // NUM_COLS
+
+        x = START_X + col * (COL_WIDTH + COL_GAP)
+        y = START_Y + row * ROW_HEIGHT
+
+        texto = f"{label}: {value}"
+        screen.blit(font.render(texto, True, BLACK), (x, y))
 
 
 def simular(grafo):
@@ -341,7 +372,6 @@ def simular(grafo):
             tempo_logico += 1  
 
         simular.acumulador = acumulador
-
      
         # Arestas
         for nodo in grafo.m_graph.keys():
@@ -373,7 +403,6 @@ def simular(grafo):
             rect = img.get_rect(center=(int(carro.x), int(carro.y)))
             screen.blit(img, rect)
 
-
         
         imagens_pessoas = {
             "normal": img_normal,
@@ -383,8 +412,6 @@ def simular(grafo):
 
         desenhar_pessoas(screen, estado, pos, imagens_pessoas)
 
-
-        
         # Sidebar :
         pygame.draw.rect(screen, GRAY, (SIM_WIDTH, 0, SIDEBAR_WIDTH, SCREEN_HEIGHT))
         
@@ -401,8 +428,9 @@ def simular(grafo):
             opcao_rects.append(r)
 
         scroll_offset = min(0, scroll_offset)
-        scroll_offset = max(-800, scroll_offset)  
+        scroll_offset = max(-800, scroll_offset)    
         
+        desenharStats(screen,estado,font)
         
         # Listagem de carros
         y_offset = 140 + scroll_offset
@@ -417,7 +445,7 @@ def simular(grafo):
             if carro.tipo.lower() == "elétrico":
                 energia = f"Bateria: {carro.distanciaRestante:.1f}/{carro.distanciaMaxima:.1f} km ({percent:.0f}%)"
             else:
-                energia = f"Combustível: {carro.distanciaRestante:.1f}/{carro.distanciaMaxima:.1f} km ({percent:.0f}%)"
+                energia = f"Combustível: {carro.distanciaRestante:.1f}/{carro.distanciaMaxima:.1f} km ({percent:.0f}%) | Emissões de CO2: {carro.emissaoCOatual:.2f}"
 
             info1 = f"ID {carro.id} | {carro.tipo} | {status} | Próximo nó: {destino}"
             info2 = energia
@@ -448,7 +476,6 @@ def simular(grafo):
                     font.render(algoritmos[i], True, BLACK),
                     (r.x + 5, r.y + 5)
                 )
-
 
         # Barra do tempo:
         pygame.draw.rect(
