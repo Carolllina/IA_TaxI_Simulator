@@ -6,7 +6,7 @@ import bisect
 
 class Carro:
     #Carro com todos os parâmetros que ele contém
-    def __init__(self, id:int, tipo:str, distanciaMaxima:float, distanciaRestante:float, nodoAtual:str, lugares:int, percurso:list[str], distanciaAteProximoNodo:float, emissaoCO:float):
+    def __init__(self, id:int, tipo:str, distanciaMaxima:float, distanciaRestante:float, nodoAtual:str, lugares:int, percurso:list[str], distanciaAteProximoNodo:float, emissaoCO:float,custoKm:float):
         self.id = id
         self.tipo = tipo #Combustão/Elétrico
         self.distanciaMaxima = distanciaMaxima #Distância máxima percorrida com um tanque cheio (km)
@@ -22,6 +22,7 @@ class Carro:
         self.ultimoPedido : Pedido = None #Para debugging
         self.emissaoCO = emissaoCO #emissao de CO2 de um veiculo
         self.emissaoCOatual = 0.0
+        self.custoKm = custoKm
 
     @classmethod
     def from_dict(cls, d: dict):
@@ -34,7 +35,8 @@ class Carro:
             d["lugares"],
             d["percurso"],
             d["distanciaAteProximoNodo"],
-            d.get("emissaoCO", 0.0)
+            d.get("emissaoCO", 0.0),
+            d["custoKm"]
         )
     
 
@@ -60,9 +62,11 @@ class Carro:
     def alteraReabastecer(self):
         match self.tipo:
             case "Combustão":
-                self.reabastecer = 300 #demora 5 minutos
+                # self.reabastecer = 360 Valor realista
+                self.reabastecer = 20 # 20 segundos logicos
             case "Elétrico" :
-                self.reabastecer = 3600 #demora 60 minutos
+                # self.reabastecer = 3600 Valor realista
+                self.reabastecer = 200 # 100 segundos logicos
 
     #Devolve se um carro está ocupado ou não
     def livre(self) -> bool:
@@ -117,7 +121,7 @@ class Carro:
     def distanciaMediaPorPedido(self) -> float:
         if self.nPedidosCompletos == 0:
             return 0
-        return self.distanciaPercorridaTotal/self.nPedidosCompletos
+        return round(self.distanciaPercorridaTotal/self.nPedidosCompletos,2)
 
     #Função que adiciona um carro a uma lista de forma ordenada pelo id do carro
     def insereCarroPorID(self, lista : list):
@@ -125,8 +129,9 @@ class Carro:
         idx = bisect.bisect(keys, self.id)
         lista.insert(idx, self)
 
-    #Atualiza o carro, consuante ele se move ao longo do tempo
+    #Atualiza o carro, consuante ele se move ao longo do tempo, devolve o custo operacional desta atualização
     def atualizarCarro (self, g : Graph, livres : list, ocupados : list, seg : int, algoritmo):
+        movimento : float = 0
         #Atualizar um carro que esteja na bomba a encher o tanque/bateria
         if self.reabastecer != 0 and self.percurso == []:
             self.reabastecer -= seg #Diminuir o tempo que se demora a reabastecer
@@ -144,9 +149,9 @@ class Carro:
             #print("\nem percurso na aresta "+self.nodoAtual+" ---> "+self.percurso[0]+"\n")
             if aresta == None : #Caso da aresta por alguma razão não existir (nunca deve acontecer, visto que o percurso é dado pelo A*, logo deverá ser possível)
                 print("Erro na leitura da aresta")
-                return
+                return 0
 
-            movimento : float = round(seg * aresta.velocidade/3600, 4) # km/s Arredondado a 4 casas para não ficarem aqueles valores todos estranhos
+            movimento = round(seg * aresta.velocidade/3600, 4) # km/s Arredondado a 4 casas para não ficarem aqueles valores todos estranhos
             self.distanciaRestante -= movimento 
             excesso : float = movimento - self.distanciaAteProximoNodo
             self.distanciaAteProximoNodo -= movimento
@@ -156,6 +161,7 @@ class Carro:
 
             #Caso o carro tenha chegado ao nó seguinte
             if self.distanciaAteProximoNodo <= 0:
+                movimento -= excesso
                 self.distanciaPercorridaTotal -= excesso
                 self.distanciaRestante += excesso
                 self.nodoAtual = self.percurso[0]
@@ -197,7 +203,7 @@ class Carro:
                         
                     
                     self.distanciaAteProximoNodo = aresta.distancia # a distancia é o 2º elemento da aresta
-
+        return movimento*self.custoKm
 
 
 

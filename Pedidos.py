@@ -45,16 +45,24 @@ class Pedido:
         return self.prioridade
 
     def pedidoRandom(self, locais : list[str], segundos : int):
-        self.origem, self.destino = random.sample(locais, 2)
+        while(True):
+            self.origem, self.destino = random.sample(locais, 2)
+            if not(
+                (self.destino == "Parque do Braga Parque" and self.origem == "Braga Parque")
+                or
+                (self.origem == "Parque do Braga Parque" and self.destino == "Braga Parque")):
+                break
+                
+            
         passageiros = [1,2,3,4,5,6,7]
         chance = [8,9,7,5,2,1,1] #chance de <= 4 = 84%
         self.numPassageiros=random.choices(passageiros, chance)[0]
         #minutos=random.randint(0,59)
         #horas=random.randint(0,23)
         self.horario=time.ctime(segundos)
-        self.esperaMax=random.randint(180,900)#entre 3 a 15 minutos parece nice
+        self.esperaMax=random.randint(180,900)#entre 3 a 15 minutos 
         self.esperaAtual=0
-        self.prioridade=random.choices(["normal", "urgente", "premium"], [0.6,0.1,0.3])[0]#60%normal, 30%premium e 10%urgente
+        self.prioridade=random.choices(["normal", "urgente", "premium"], [0.7,0.1,0.2])[0]#70%normal, 20%premium e 10%urgente
         self.carro=random.choices(["Combustão", "Elétrico"], [0.7, 0.3])[0]#70%combustão (indiferente) e 30%elétrico
 
         return self

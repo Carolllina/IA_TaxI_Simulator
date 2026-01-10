@@ -1,9 +1,12 @@
+import os
+os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 import pygame
 import json
 from Graph import Graph
 from Pedidos import Pedido
 from Estado import Estado
 from Carro import Carro
+from random import randint 
 
 # ------------------------------
 # Configurações da tela
@@ -110,17 +113,9 @@ def carregar_carros(caminho="carros.json"):
     carros: list[Carro] = []
 
     for c in data["carros"]:
-        carro = Carro(
-            id=c["id"],
-            tipo=c["tipo"],
-            distanciaMaxima=c["distanciaMaxima"],
-            distanciaRestante=c["distanciaRestante"],
-            nodoAtual=c["nodoAtual"],
-            lugares=c["lugares"],
-            percurso=c["percurso"],
-            distanciaAteProximoNodo=c["distanciaAteProximoNodo"],
-            emissaoCO=c["emissaoCO"]
-        )
+        carro = Carro.from_dict(c)
+        quantidadeCombustivel = randint(15,70)
+        carro.distanciaRestante *= (quantidadeCombustivel/100)
         # Atributos para a parte visual
         carro.x = 0.0
         carro.y = 0.0
@@ -180,6 +175,14 @@ def atualizar_estado_visual_pedidos(estado, tempo_logico):
 
         if carro.estadoVisual == "espera" and carro.nodoAtual == pedido.origem:
             carro.estadoVisual = "em_viagem"
+        elif (len(carro.percurso) == 0 ):
+            if (carro.reabastecer > 0):
+                continue
+            else:
+                carro.estadoVisual = "entregue"
+                carro.tempoEntregaVisual = tempo_logico            
+                
+                
 
         elif (
             carro.estadoVisual == "em_viagem"
