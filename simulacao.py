@@ -252,6 +252,15 @@ def simular(grafo):
     img_premium = pygame.transform.scale(
         pygame.image.load("pessoa_premium.png").convert_alpha(), (70, 70)
     )
+    bomba_gasolina=pygame.transform.scale(
+        pygame.image.load("bombaG.png").convert_alpha(), (70, 70)
+    )
+    bomba_eletrica=pygame.transform.scale(
+        pygame.image.load("bombaE.png").convert_alpha(), (70, 70)
+    )
+    abastecimento=pygame.transform.scale(
+        pygame.image.load("abastecer.png").convert_alpha(), (NODE_RADIUS*2,NODE_RADIUS*2)
+    )
 
     tempo_multiplier = 1.0
     running = True
@@ -347,7 +356,13 @@ def simular(grafo):
 
         # Nodos
         for nodo, (x, y) in pos.items():
-            pygame.draw.circle(screen, BLUE, (x, y), NODE_RADIUS)
+            if(nodo in estado.abastecimento.postos):
+                screen.blit(bomba_eletrica, (x-110,y-5))
+                screen.blit(bomba_gasolina,(x-60,y+10))
+                rect = abastecimento.get_rect(center=(x, y))
+                screen.blit(abastecimento, rect)
+            else:
+                pygame.draw.circle(screen, BLUE, (x, y), NODE_RADIUS)
             screen.blit(font.render(nodo, True, BLACK), (x -45, y - 10))
       
         # Carros
