@@ -344,5 +344,5 @@ class Estado:
     def getEmissoesTotais(self) -> int:
         total = 0.0
         for carro in self.carrosLivres + self.carrosOcupados:
-            total += carro.taxaCOatual
+            total += carro.emissaoCOatual
         return int(total)

@@ -6,7 +6,7 @@ import bisect
 
 class Carro:
     #Carro com todos os parâmetros que ele contém
-    def __init__(self, id:int, tipo:str, distanciaMaxima:float, distanciaRestante:float, nodoAtual:str, lugares:int, percurso:list[str], distanciaAteProximoNodo:float, taxaCO:float):
+    def __init__(self, id:int, tipo:str, distanciaMaxima:float, distanciaRestante:float, nodoAtual:str, lugares:int, percurso:list[str], distanciaAteProximoNodo:float, emissaoCO:float):
         self.id = id
         self.tipo = tipo #Combustão/Elétrico
         self.distanciaMaxima = distanciaMaxima #Distância máxima percorrida com um tanque cheio (km)
@@ -20,8 +20,8 @@ class Carro:
         self.tempoEmMovimento = 0
         self.reabastecer = 0 #Se está a ir para um posto de gasolina (0->não está; x->está e quando chegar vai esperar x segundos lá)
         self.ultimoPedido : Pedido = None #Para debugging
-        self.taxaCO = taxaCO #taxa de CO2 de um veiculo
-        self.taxaCOatual = 0.0
+        self.emissaoCO = emissaoCO #taxa de CO2 de um veiculo
+        self.emissaoCOatual = 0.0
 
     @classmethod
     def from_dict(cls, d: dict):
@@ -34,7 +34,7 @@ class Carro:
             d["lugares"],
             d["percurso"],
             d["distanciaAteProximoNodo"],
-            d.get("taxaCO", 0.0)
+            d.get("emissaoCO", 0.0)
         )
     
 
@@ -152,7 +152,7 @@ class Carro:
             self.distanciaAteProximoNodo -= movimento
             self.distanciaPercorridaTotal += movimento
             self.tempoEmMovimento += seg
-            self.taxaCOatual += movimento * self.taxaCO
+            self.emiisaoCOatual += movimento * self.taxaCO
 
             #Caso o carro tenha chegado ao nó seguinte
             if self.distanciaAteProximoNodo <= 0:
@@ -160,7 +160,7 @@ class Carro:
                 self.distanciaRestante += excesso
                 self.nodoAtual = self.percurso[0]
                 self.distanciaAteProximoNodo = 0
-                self.taxaCOatual -= excesso * self.taxaCO
+                self.emissaoCOatual -= excesso * self.taxaCO
                 
                 #Verificar se este nó era o destino do pedido(e ignorar este caso se o ultimoPedido for None)
                 if self.ultimoPedido != None and (self.percurso[0] == self.ultimoPedido.destino):
@@ -211,4 +211,4 @@ class Carro:
         self.nPedidosCompletos = 0 #este e o campo de cima para calcular a média da distância percorrida por pedido
         self.tempoEmMovimento = 0
         self.reabastecer = 0
-        self.taxaCOatual = 0.0
+        self.emissaoCOatual = 0.0
