@@ -46,7 +46,6 @@ class Estado:
                 "media": 0.0
             }
         }
-
     
     #Converte o estado para string de forma extremamente básica, só usando os métodos __str__ daqueles que contém
     def __str__(self):
@@ -60,6 +59,7 @@ class Estado:
         out = out + str(self.pedidosPremium)
         out = out + "Pedidos perdidos:"+str(self.pedidosPerdidos)
         out = out + "Pedidos realizados:"+str(self.pedidosRealizados)
+        out = out + f"Taxa Ocupação Atual: {self.getTaxaOcupacaoAtual():.2f}%\n"
         return out
 
     #Atualiza todos os carros que se tem, considerando um dado periodo de tempo
@@ -332,4 +332,11 @@ class Estado:
         for carro in self.carrosLivres + self.carrosOcupados:
             medias.insert(carro.id, carro.distanciaMediaPorPedido())
         return medias
+    
+    #Calcula a taxa de ocupação da frota atual
+    def getTaxaOcupacaoAtual(self) -> float:
+        totalCarros = len(self.carrosLivres) + len(self.carrosOcupados)
+        if totalCarros == 0:
+            return 0.0
+        return (len(self.carrosOcupados) / totalCarros) * 100
 
