@@ -6,7 +6,7 @@ import bisect
 
 class Carro:
     #Carro com todos os parâmetros que ele contém
-    def __init__(self, id:int, tipo:str, distanciaMaxima:float, distanciaRestante:float, nodoAtual:str, lugares:int, percurso:list[str], distanciaAteProximoNodo:float):
+    def __init__(self, id:int, tipo:str, distanciaMaxima:float, distanciaRestante:float, nodoAtual:str, lugares:int, percurso:list[str], distanciaAteProximoNodo:float, custoKm:float):
         self.id = id
         self.tipo = tipo #Combustão/Elétrico
         self.distanciaMaxima = distanciaMaxima #Distância máxima percorrida com um tanque cheio (km)
@@ -20,6 +20,7 @@ class Carro:
         self.tempoEmMovimento = 0
         self.reabastecer = 0 #Se está a ir para um posto de gasolina (0->não está; x->está e quando chegar vai esperar x segundos lá)
         self.ultimoPedido : Pedido = None #Para debugging
+        self.custoKm = custoKm
 
     @classmethod
     def from_dict(cls, d: dict):
@@ -31,7 +32,8 @@ class Carro:
             d["nodoAtual"],
             d["lugares"],
             d["percurso"],
-            d["distanciaAteProximoNodo"]
+            d["distanciaAteProximoNodo"],
+            d["custoKm"]
         )
     
 
@@ -122,8 +124,9 @@ class Carro:
         idx = bisect.bisect(keys, self.id)
         lista.insert(idx, self)
 
-    #Atualiza o carro, consuante ele se move ao longo do tempo
+    #Atualiza o carro, consuante ele se move ao longo do tempo, devolve o custo operacional desta atualização
     def atualizarCarro (self, g : Graph, livres : list, ocupados : list, seg : int, algoritmo):
+        movimento : float = 0
         #Atualizar um carro que esteja na bomba a encher o tanque/bateria
         if self.reabastecer != 0 and self.percurso == []:
             self.reabastecer -= seg #Diminuir o tempo que se demora a reabastecer
@@ -141,9 +144,9 @@ class Carro:
             #print("\nem percurso na aresta "+self.nodoAtual+" ---> "+self.percurso[0]+"\n")
             if aresta == None : #Caso da aresta por alguma razão não existir (nunca deve acontecer, visto que o percurso é dado pelo A*, logo deverá ser possível)
                 print("Erro na leitura da aresta")
-                return
+                return 0
 
-            movimento : float = round(seg * aresta.velocidade/3600, 4) # km/s Arredondado a 4 casas para não ficarem aqueles valores todos estranhos
+            movimento = round(seg * aresta.velocidade/3600, 4) # km/s Arredondado a 4 casas para não ficarem aqueles valores todos estranhos
             self.distanciaRestante -= movimento 
             excesso : float = movimento - self.distanciaAteProximoNodo
             self.distanciaAteProximoNodo -= movimento
@@ -152,6 +155,7 @@ class Carro:
 
             #Caso o carro tenha chegado ao nó seguinte
             if self.distanciaAteProximoNodo <= 0:
+                movimento -= excesso
                 self.distanciaPercorridaTotal -= excesso
                 self.distanciaRestante += excesso
                 self.nodoAtual = self.percurso[0]
@@ -192,7 +196,7 @@ class Carro:
                         
                     
                     self.distanciaAteProximoNodo = aresta.distancia # a distancia é o 2º elemento da aresta
-
+        return movimento*self.custoKm
 
 
 

@@ -26,6 +26,7 @@ class Estado:
         self.nomesNodos = nomes
         self.abastecimento = Abastecimento(postos)
         self.tempo = int(time.time())
+        self.custoOperacional = 0
         self.algoritmos = {
             "A*": {
                 "func": self.grafo.procura_aStar,
@@ -59,13 +60,14 @@ class Estado:
         out = out + str(self.pedidosPremium)
         out = out + "Pedidos perdidos:"+str(self.pedidosPerdidos)
         out = out + "Pedidos realizados:"+str(self.pedidosRealizados)
+        out = out + "Custo operacional total:"+str(self.custoOperacional)
         out = out + f"Taxa Ocupação Atual: {self.getTaxaOcupacaoAtual():.2f}%\n"
         return out
 
     #Atualiza todos os carros que se tem, considerando um dado periodo de tempo
     def atualizaTodosCarros(self, periodo : int, algoritmo):
         for carro in self.carrosOcupados :
-            carro.atualizarCarro(self.grafo, self.carrosLivres, self.carrosOcupados ,periodo,algoritmo)
+            self.custoOperacional += carro.atualizarCarro(self.grafo, self.carrosLivres, self.carrosOcupados ,periodo,algoritmo)
     
     #Acrescenta um pedido à lista a que pertence, dependendo da prioridade
     def acrescentaPedido(self, pedido : Pedido):
@@ -225,6 +227,7 @@ class Estado:
                     pesoDemora : float = 1
                     pesoPoucaAutonomia : float = 1
                     pesoEletrico : float = 1
+                    pesoEficiencia : float = 1 + carro.custoKm
                     match pedido.prioridade: #normal / urgente / premium
                         case "normal":
                             #incrementa o custo em até 120% 
@@ -232,14 +235,14 @@ class Estado:
                             pesoDemora = 1 + custoCarroCliente/pedido.esperaMax * 0.2
                             pesoPoucaAutonomia += carro.poucaAutonomiaRestante()
                             if pedido.carro == 'Combustão' and carro.tipo == 'Elétrico':
-                                    pesoEletrico += 0.25
+                                    pesoEletrico += 0.5
                         case "premium": #importa-se apenas a % de gasolina/bateeria do carro ...?
                             pesoDemora = 1 + custoCarroCliente/pedido.esperaMax * 0.2
                             pesoLugaresUtilizados = 1.2 - pedido.numPassageiros/carro.lugares *0.2
 
                         #caso seja urgente não é afetado por nada, só importa ser o carro que entrega o cliente mais depressa
 
-                    custos[indice] += round(pesoLugaresUtilizados * pesoDemora * pesoPoucaAutonomia * pesoEletrico *custoCarroCliente, 4)
+                    custos[indice] += round(pesoLugaresUtilizados * pesoDemora * pesoPoucaAutonomia * pesoEletrico * pesoEficiencia * custoCarroCliente, 4)
             else:
                 #print ("carro inválido para o pedido (demasiado pequeno ou de tipo errado) ")
                 custos[indice] = sys.maxsize

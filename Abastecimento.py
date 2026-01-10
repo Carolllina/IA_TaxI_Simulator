@@ -68,9 +68,9 @@ class Abastecimento:
 
         #distancia até ao posto de gasolina
         if carro.percurso == []:
-            posto, d_posto, caminho = self.posto_mais_proximo(g, carro, algoritmoProcura.nodoAtual)
+            posto, d_posto, caminho = self.posto_mais_proximo(g, carro.nodoAtual, algoritmoProcura)
         else:
-            posto, d_posto, caminho = self.posto_mais_proximo(g, carro, algoritmoProcura.percurso[-1])
+            posto, d_posto, caminho = self.posto_mais_proximo(g, carro.percurso[-1], algoritmoProcura)
             
 
         # Não consegue nem chegar ao posto? (improvável)

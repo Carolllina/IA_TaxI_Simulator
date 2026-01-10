@@ -114,11 +114,6 @@ def main():
 
     carregarGrafosSimulacao(g,grafo_json)
     gOriginal = copy.deepcopy(g)
-
-
-    carros:list[dict] = []
-    with open("carros.json", "r", encoding="utf-8") as f:
-        carros_json = json.load(f)
         
     carros: list[Carro] = []
     with open("carros.json", "r", encoding="utf-8") as f:
@@ -129,15 +124,15 @@ def main():
 
     estado = Estado (g, gOriginal,carros,[], nomes, postos)
     #Para testar com um número diferente de carros
-    carros2:list[Carro] = [(Carro (0, "Elétrico", 500, 500, "Parque de Estacionamento Central", 4, [], 0)),
-#                           (Carro (1, "Combustão", 600, 600, "Parque do Braga Parque", 7, [], 0)),
- #                          (Carro (2, "Elétrico", 500, 500, "Parque do Braga Parque", 4, [], 0)),
-  #                         (Carro (3, "Elétrico", 500, 500, "Parque de Estacionamento Central", 4, [], 0)),
-   #                        (Carro (4, "Combustão", 700, 700, "Parque do Braga Parque", 7, [], 0)),
-    #                       (Carro (5, "Combustão", 700, 700, "Parque do Braga Parque", 4, [], 0)),
-     #                      (Carro (6, "Combustão", 700, 700, "Parque do Braga Parque", 4, [], 0)),
-      #                     (Carro (7, "Elétrico", 500, 500, "Parque de Estacionamento Central", 4, [], 0)),
-       #                    (Carro (8, "Elétrico", 2000, 2000, "Parque de Estacionamento Central", 30, [], 0)),#autocarro lol
+    carros2:list[Carro] = [(Carro (0, "Elétrico", 500, 500, "Parque de Estacionamento Central", 4, [], 0, 0.07)),
+#                           (Carro (1, "Combustão", 600, 600, "Parque do Braga Parque", 7, [], 0, 0.15)),
+ #                          (Carro (2, "Elétrico", 500, 500, "Parque do Braga Parque", 4, [], 0, 0.08)),
+  #                         (Carro (3, "Elétrico", 500, 500, "Parque de Estacionamento Central", 4, [], 0, 0.09)),
+   #                        (Carro (4, "Combustão", 700, 700, "Parque do Braga Parque", 7, [], 0, 0.14)),
+    #                       (Carro (5, "Combustão", 700, 700, "Parque do Braga Parque", 4, [], 0, 0.16)),
+     #                      (Carro (6, "Combustão", 700, 700, "Parque do Braga Parque", 4, [], 0, 0.17)),
+      #                     (Carro (7, "Elétrico", 500, 500, "Parque de Estacionamento Central", 4, [], 0, 0.10)),
+       #                    (Carro (8, "Elétrico", 2000, 2000, "Parque de Estacionamento Central", 30, [], 0, 0.08)),#autocarro lol
                            ]
 
 
@@ -244,7 +239,7 @@ def main():
             i = 0
             rodada += 1
             while ( i < 86400):#86400 segundos => 24 horas
-                estado.atualizaEstado()
+                estado.atualizaEstado(None)
                 i += 1
                 #time.sleep(1)
             print(" id | distanciaTotal | distanciaRestanteNow | segundosEmMovimento | %tempoEmMovimento")
@@ -260,7 +255,8 @@ def main():
             print (
                 f"Número de pedidos perdidos: {estado.pedidosPerdidos}\n"
                 f"Número de pedidos realizados: {estado.pedidosRealizados}\n"
-                f"Percentagem de pedidos perdidos: {round(100*estado.pedidosPerdidos/(estado.pedidosRealizados+estado.pedidosPerdidos),5)}%"
+                f"Percentagem de pedidos perdidos: {round(100*estado.pedidosPerdidos/(estado.pedidosRealizados+estado.pedidosPerdidos),5)}%\n"
+                f"Custo operacional: {estado.custoOperacional}"
                 )
             #print ("Tempo atual: "+str(time.ctime(estado.tempo)))
         elif saida == 11:

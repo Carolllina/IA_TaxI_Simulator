@@ -111,16 +111,7 @@ def carregar_carros(caminho="carros.json"):
     carros: list[Carro] = []
 
     for c in data["carros"]:
-        carro = Carro(
-            id=c["id"],
-            tipo=c["tipo"],
-            distanciaMaxima=c["distanciaMaxima"],
-            distanciaRestante=c["distanciaRestante"],
-            nodoAtual=c["nodoAtual"],
-            lugares=c["lugares"],
-            percurso=c["percurso"],
-            distanciaAteProximoNodo=c["distanciaAteProximoNodo"]
-        )
+        carro = Carro.from_dict(c)
         # Atributos para a parte visual
         carro.x = 0.0
         carro.y = 0.0
