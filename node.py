@@ -6,7 +6,7 @@ class Node:
         self.m_name = str(name)
         self.longitude = longitude
         self.latitude = latitude
-        # posteriormente podera ser colocodo um objeto que armazena informação em cada nodo.....
+      
 
     def __str__(self):
         return "node " + self.m_name

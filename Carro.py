@@ -19,7 +19,7 @@ class Carro:
         self.nPedidosCompletos = 0 #este e o campo de cima para calcular a média da distância percorrida por pedido
         self.tempoEmMovimento = 0
         self.reabastecer = 0 #Se está a ir para um posto de gasolina (0->não está; x->está e quando chegar vai esperar x segundos lá)
-        self.ultimoPedido : Pedido = None #Para debugging
+        self.ultimoPedido : Pedido = None 
         self.emissaoCO = emissaoCO #emissao de CO2 de um veiculo
         self.emissaoCOatual = 0.0
         self.custoKm = custoKm
@@ -58,7 +58,7 @@ class Carro:
         out = out + "tempo de reabastecimento: "+str(self.reabastecer)+";\n" 
         return out
 
-    #Altera o tempo de espera do carro ao reabastecer consuante o tipo de carro
+    #Altera o tempo de espera do carro ao reabastecer consoante o tipo de carro
     def alteraReabastecer(self):
         match self.tipo:
             case "Combustão":
@@ -81,13 +81,6 @@ class Carro:
     def recebePercurso(self, caminho : list[str], grafo : Graph):
         caminho.pop(0)
         self.percurso += caminho
-        #if self.percurso[0] == self.nodoAtual : 
-        #    self.percurso.pop(0)
-        #else : #Erro!
-        #    print("Nodo Atual != 1º passo do percurso calculado!!")
-        #    print("carro começou aqui -> "+str(self.nodoAtual)+" mas esperavam que começasse aqui -> "+str(self.percurso[0]))
-        #    print("e o pedido era o seguinte -> "+str(self.ultimoPedido))
-    
         if self.percurso == []:
             print("o carro n tem percurso : "+str(self))
             return
@@ -146,7 +139,6 @@ class Carro:
         else:
             #Pegar na aresta correta
             aresta = g.get_edge(self.nodoAtual, self.percurso[0])
-            #print("\nem percurso na aresta "+self.nodoAtual+" ---> "+self.percurso[0]+"\n")
             if aresta == None : #Caso da aresta por alguma razão não existir (nunca deve acontecer, visto que o percurso é dado pelo A*, logo deverá ser possível)
                 print("Erro na leitura da aresta")
                 return 0
@@ -180,8 +172,7 @@ class Carro:
                 if self.percurso == [] and self.reabastecer == 0:
                         #Remove o carro da lista de carros ocupados e coloca-o na lista de carros livres
                         self.insereCarroPorID(livres)
-                        ocupados.remove(self)
-                        #time.sleep(1)     
+                        ocupados.remove(self)   
                 elif self.percurso == []:
                     print("nao fazes nada! na proxima run da função vais começar a descontar o reabastecer")                   
                 #Caso ainda falte percorrer percurso, atualiza a distancia até ao próximo nó para ser igual ao custo (distância) da aresta que vamos agora percorrer
@@ -189,7 +180,6 @@ class Carro:
                     aresta = g.get_edge(self.nodoAtual,self.percurso[0])
                     if aresta.contingencia:
                         (novoCaminho,_,_) = algoritmo(self.nodoAtual,self.percurso[-1])
-                        # print(novoCaminho)
                         if(len(novoCaminho) > 1):
                             self.percurso = novoCaminho[1:]
 
@@ -212,7 +202,7 @@ class Carro:
         self.nodoAtual = random.choice(locais) 
         self.percurso = [] 
         self.distanciaAteProximoNodo = 0 #Distância até alcançar o nodo seguinte (km)
-        self.ultimoPedido = None #Criei este campo para debug, não sei se vale a pena manter
+        self.ultimoPedido = None 
         self.distanciaPercorridaTotal = 0 
         self.nPedidosCompletos = 0 #este e o campo de cima para calcular a média da distância percorrida por pedido
         self.tempoEmMovimento = 0

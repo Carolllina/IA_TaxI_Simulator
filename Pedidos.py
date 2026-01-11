@@ -57,8 +57,6 @@ class Pedido:
         passageiros = [1,2,3,4,5,6,7]
         chance = [8,9,7,5,2,1,1] #chance de <= 4 = 84%
         self.numPassageiros=random.choices(passageiros, chance)[0]
-        #minutos=random.randint(0,59)
-        #horas=random.randint(0,23)
         self.horario=time.ctime(segundos)
         self.esperaMax=random.randint(180,900)#entre 3 a 15 minutos 
         self.esperaAtual=0

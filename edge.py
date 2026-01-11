@@ -66,8 +66,6 @@ class Edge:
         grafo.modifiedEdges.append((nome, edgeIndex))
         
     def cancelarCongestionamento(self):
-        # print("Cancelar"+str(self.velocidade))
         self.velocidade = self.velocidadeOriginal
-        # print("Cancelar"+str(self.velocidade))
         self.contingencia = False
         
