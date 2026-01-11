@@ -6,7 +6,6 @@ class Abastecimento:
     def __init__(self, postos_abastecimento: list[str]):
         self.postos = postos_abastecimento
 
-    #utilizar o distrak para calcular a menor distancia
     def distancia(self, g: Graph, origem: str, destino: str):
         
         resultado = g.procura_aStar(origem, destino)
@@ -63,7 +62,7 @@ class Abastecimento:
         else:
             return False
 
-    #Deve ser preciso alterar, mas acho que é isto
+
     def abastecer_carro(self, g: Graph, carro: Carro,algoritmoProcura):
 
         #distancia até ao posto de gasolina
@@ -76,20 +75,14 @@ class Abastecimento:
         # Não consegue nem chegar ao posto? (improvável)
         if d_posto > carro.distanciaRestante:
             print(f"Carro {carro.id} não consegue chegar ao posto {posto}")
-            carro.distanciaRestante = 30 #O condutor utilizou um garrafão que tinha na bagageira para emergencias ... é necessário algo para lidar com esta excepção
-            #return float("inf")
+            carro.distanciaRestante = 30 #O condutor utilizou um garrafão que tinha na bagageira para emergencias 
 
-        # 1. Vai até o posto
+        #Vai até o posto
         print ("caminho até ao posto encontrado = "+str(caminho))
         carro.recebePercurso(caminho, g)
         carro.alteraReabastecer()
         print("O carro "+str(carro.id)+" deve ter tido o seu 'reabastecer' alterado")
         return d_posto
-        #A FUNCAO QUE CHAMA TEM DE FAZER ISTO
-        # self.carrosOcupados.insert(carro.id, carro)
-        # self.carrosLivres.pop(indiceCarro)
-
-        # 2. Abastece na totalidade
-        #carro.distanciaRestante = carro.distanciaMaxima
+     
 
 

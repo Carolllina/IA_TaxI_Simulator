@@ -157,10 +157,6 @@ class Graph:
         ne = self.get_node_by_name(destino)
         heuristica = self.heuristica(no.latitude, no.longitude, ne.latitude, ne.longitude)
         self.hCache[key] = heuristica
-        # print("////////////////////////////")
-        # print(nodo, no.latitude, no.longitude)
-        # print(destino, ne.latitude, ne.longitude)
-        # print("////////////////////////////")
 
         return heuristica
 
@@ -326,62 +322,60 @@ class Graph:
 
 
 
+    def procura_BFS(self, start, end):
+        # definir nodos visitados para evitar ciclos
+        visited = set()
+        fila = Queue()
+
+        # adicionar o nodo inicial à fila e aos visitados
+        fila.put(start)
+        visited.add(start)
+
+        # garantir que o start node nao tem pais...
+        parent = dict()
+        parent[start] = None
+
+        path_found = False
+        while not fila.empty() and path_found == False:
+            nodo_atual = fila.get()
+            if nodo_atual == end:
+                path_found = True
+            else:
+                for (adjacente, peso) in self.m_graph[nodo_atual]:
+                    if adjacente not in visited:
+                        fila.put(adjacente)
+                        parent[adjacente] = nodo_atual
+                        visited.add(adjacente)
+
+        # Reconstruir o caminho
+
+        path = []
+        if path_found:
+            path.append(end)
+            while parent[end] is not None:
+                path.append(parent[end])
+                end = parent[end]
+            path.reverse()
+            # funçao calcula custo caminho
+            custo = self.calcula_distancia_from_path(path)
+        return (path, custo)
 
 
-    # def procura_BFS(self, start, end):
-    #     # definir nodos visitados para evitar ciclos
-    #     visited = set()
-    #     fila = Queue()
+    def procura_DFS(self, start, end, path=[], visited=set()):
+        path.append(start)
+        visited.add(start)
 
-    #     # adicionar o nodo inicial à fila e aos visitados
-    #     fila.put(start)
-    #     visited.add(start)
-
-    #     # garantir que o start node nao tem pais...
-    #     parent = dict()
-    #     parent[start] = None
-
-    #     path_found = False
-    #     while not fila.empty() and path_found == False:
-    #         nodo_atual = fila.get()
-    #         if nodo_atual == end:
-    #             path_found = True
-    #         else:
-    #             for (adjacente, peso) in self.m_graph[nodo_atual]:
-    #                 if adjacente not in visited:
-    #                     fila.put(adjacente)
-    #                     parent[adjacente] = nodo_atual
-    #                     visited.add(adjacente)
-
-    #     # Reconstruir o caminho
-
-    #     path = []
-    #     if path_found:
-    #         path.append(end)
-    #         while parent[end] is not None:
-    #             path.append(parent[end])
-    #             end = parent[end]
-    #         path.reverse()
-    #         # funçao calcula custo caminho
-    #         custo = self.calcula_distancia_from_path(path)
-    #     return (path, custo)
-
-
-    # def procura_DFS(self, start, end, path=[], visited=set()):
-    #     path.append(start)
-    #     visited.add(start)
-
-    #     if start == end:
-    #         # calcular o custo do caminho funçao calcula custo.
-    #         custoT = self.calcula_distancia_from_path(path)
-    #         return (path, custoT)
-    #     for (adjacente, peso) in self.m_graph[start]:
-    #         if adjacente not in visited:
-    #             resultado = self.procura_DFS(adjacente, end, path, visited)
-    #             if resultado is not None:
-    #                 return resultado
-    #     path.pop()  # se nao encontra remover o que está no caminho......
-    #     return None
+        if start == end:
+            # calcular o custo do caminho funçao calcula custo.
+            custoT = self.calcula_distancia_from_path(path)
+            return (path, custoT)
+        for (adjacente, peso) in self.m_graph[start]:
+            if adjacente not in visited:
+                resultado = self.procura_DFS(adjacente, end, path, visited)
+                if resultado is not None:
+                    return resultado
+        path.pop()  # se nao encontra remover o que está no caminho......
+        return None
     
     #Devolve a aresta do nodo1 ao nodo2, se existir
     def get_edge(self, node1, node2) -> Edge | None:

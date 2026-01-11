@@ -7,12 +7,10 @@ from Estado import Estado
 from Carro import Carro
 import json
 import time
-import re
 from random import randint 
 import math
 import os
 import osmnx as ox
-import copy
 
 
 def load_or_download_graph(place_name="Braga, Portugal", file_path="braga.graphml"):
@@ -101,8 +99,6 @@ def main():
     if loadOsnx == "y":
         G = load_or_download_graph()
         velocidadeMedia = osmnx_to_graph(G, gOSNX)
-        # print(gOSNX.m_graph)    
-        # print(velocidadeMedia)
         gOSNX.velocidadeMedia = math.floor(velocidadeMedia/3.6)
 
     with open("braga.json", "r", encoding="utf-8") as f:
@@ -123,27 +119,12 @@ def main():
 
 
     estado = Estado (g,carros,[], nomes, postos)
-    #Para testar com um número diferente de carros
-    carros2:list[Carro] = [(Carro (0, "Elétrico", 500, 500, "Parque de Estacionamento Central", 4, [], 0, 0.0,0.07)),
-#                           (Carro (1, "Combustão", 600, 600, "Parque do Braga Parque", 7, [], 0, 0.15)),
- #                          (Carro (2, "Elétrico", 500, 500, "Parque do Braga Parque", 4, [], 0, 0.08)),
-  #                         (Carro (3, "Elétrico", 500, 500, "Parque de Estacionamento Central", 4, [], 0, 0.09)),
-   #                        (Carro (4, "Combustão", 700, 700, "Parque do Braga Parque", 7, [], 0, 0.14)),
-    #                       (Carro (5, "Combustão", 700, 700, "Parque do Braga Parque", 4, [], 0, 0.16)),
-     #                      (Carro (6, "Combustão", 700, 700, "Parque do Braga Parque", 4, [], 0, 0.17)),
-      #                     (Carro (7, "Elétrico", 500, 500, "Parque de Estacionamento Central", 4, [], 0, 0.10)),
-       #                    (Carro (8, "Elétrico", 2000, 2000, "Parque de Estacionamento Central", 30, [], 0, 0.08)),#autocarro lol
-                           ]
-
 
 
     rodada = 0
     saida = -1
 
     while saida != 0:
-        # pedido:Pedido = Pedido().pedidoRandom()
-        # print(str(pedido)+"\n")
-
 
         print("1-Imprimir Grafo")
         print("2-Desenhar Grafo")
@@ -169,7 +150,7 @@ def main():
 
         elif saida == 2:
             simular(g)
-            #g.desenha()
+
         elif saida == 3:
             print(g.m_graph.keys())
             input("prima enter para continuar")
@@ -241,7 +222,6 @@ def main():
             while ( i < 86400):#86400 segundos => 24 horas
                 estado.atualizaEstado(None)
                 i += 1
-                #time.sleep(1)
             print(" id | tipoDoCarro | distanciaTotal (km) | distanciaRestanteNow (km) | segundosEmMovimento | %tempoEmMovimento")
             for carro in estado.carrosLivres+estado.carrosOcupados:
                 print(
@@ -259,7 +239,6 @@ def main():
                 f"Percentagem de pedidos perdidos: {round(100*estado.pedidosPerdidos/(estado.pedidosRealizados+estado.pedidosPerdidos),5):.2f}%\n"
                 f"Custo operacional ($): {estado.custoOperacional:.2f}"
                 )
-            #print ("Tempo atual: "+str(time.ctime(estado.tempo)))
         elif saida == 11:
             while estado.carrosOcupados != []:
                 for carro in estado.carrosOcupados:

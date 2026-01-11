@@ -159,7 +159,6 @@ class Estado:
                 if carroEscolhido:#True => pedido aceite
                     self.removePedido(pedido)
                     self.pedidosRealizados += 1
-                    #break
             else: 
                 break
             
@@ -176,8 +175,7 @@ class Estado:
         self.timer -= periodo
         self.atualizaPedidos(periodo, self.tempo, algoritmo)
         self.atualizaTodosCarros(periodo,algoritmo["func"])
-        #print(self.timer)
-        
+     
 
 
     #Escolhe o melhor carro para satisfazer um dado pedido, 
@@ -191,14 +189,14 @@ class Estado:
         fim = pedido.destino
         (caminho, distancia, tempo) = algoritmoProcura(inicio, fim)
         distanciasCarroAteCliente = list()
-        #print((caminho,distancia,tempo))
+
         for carro in self.carrosLivres:
             custos.append(tempo)
             melhorCaminho.append(caminho)
             distanciaCarroCliente.append(distancia)     
             distanciasCarroAteCliente.append(distancia)            
 
-        #print(custos)
+     
 
         #Adição do custo do caminho entre a posição inicial do carro e a do cliente
         fim = inicio
@@ -245,20 +243,16 @@ class Estado:
                     custos[indice] += round(pesoLugaresUtilizados * pesoDemora * pesoPoucaAutonomia * pesoEletrico * pesoEficiencia * custoCarroCliente, 4)
                     distanciasCarroAteCliente[indice] = distanciaCarroAteCliente
             else:
-                #print ("carro inválido para o pedido (demasiado pequeno ou de tipo errado) ")
                 custos[indice] = sys.maxsize
-        #print("\n\n\n")
-        #print(custos)
+      
         
         #Seleção do carro a utilizar, selecionando aquele com menor custo
         minimo = min(custos)
         indiceCarro = custos.index(minimo)
         carro = self.carrosLivres[indiceCarro]
-        if custos[indiceCarro] == sys.maxsize:
-            #print ("Nenhum carro livre conseguiu satisfazer atualmente o pedido")
+        if custos[indiceCarro] == sys.maxsize:       
             return False
-        #print ("\nId do carro selecionado:"+str(indiceCarro)+"; Custo:"+str(minimo))
-        #print(carros[indiceCarro])
+      
         custos_ordenados = sorted(custos)
         
         ##########################Verificação do abastecimento##########################
@@ -273,7 +267,6 @@ class Estado:
                 # Se este carro já tem gasolina suficiente, escolhe-o
                 if self.abastecimento.carro_gasolina_suficiente_viagem_posto(self.grafo, self.carrosLivres[indiceCarroSuplente], distanciaCarroCliente[indiceCarroSuplente], distancia, pedido.destino,algoritmoProcura):
                     carroSuplente = self.carrosLivres[indiceCarroSuplente]
-                    #print("Carro Suplente:", carroSuplente)
                     break
             print("O id do segundo melhor carro é: " + str(carroSuplente) + " e este vai realizar o pedido")
             #Mandar a 1º escolha ir reabastecer
@@ -299,11 +292,10 @@ class Estado:
             self.kmPercorridosSemPassageiros += self.abastecimento.abastecer_carro(self.grafo,carro,algoritmoProcura)
             carro.insereCarroPorID(self.carrosOcupados)
             self.carrosLivres.remove(carro)
-            #print("O carro selecionado " + str(indiceCarro) + " realizará a viagem e irá reabastecer de seguida.")
+            
         
         #O carro tem gasolina suficiente para realizar a viagem e continuar a trabalhar sem atestar
         else:
-            #print("\n O carro escolhido tem gasolina suficiente para realizar a viagem sem precisar de abastecer no fim")
             self.kmPercorridosSemPassageiros += distanciasCarroAteCliente[indiceCarro]
             carro.ultimoPedido = pedido
             carro.recebePercurso(melhorCaminho[indiceCarro], self.grafo)
